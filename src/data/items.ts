@@ -15,24 +15,23 @@ export interface ItemInfo {
 export const CATEGORY_NAMES: Record<string, string> = {
   all: 'Tất Cả Loại',
   cong_phap: 'Công Pháp',
-  dan_duoc: 'Đan Dược',
   phap_khi: 'Pháp Khí',
-  tran_ban: 'Trận Bàn / Trận Đồ',
-  ngu_linh: 'Ngự Linh / Khôi Lỗi',
-  linh_duoc: 'Linh Dược',
+  dan_duoc: 'Đan Dược',
+  tran_ban: 'Trận Bàn',
+  tran_van: 'Trận Văn (Khôi Lỗi)',
+  trung_thu: 'Trứng Thú',
+  linh_duoc: 'Linh Dược & Linh Ngư',
   yeu_tai: 'Yêu Tài',
-  luyen_che: 'Nguyên Liệu Luyện Chế',
-  nguyen_lieu: 'Khoáng Thạch / Kim Loại',
+  nguyen_lieu: 'Khoáng Thạch / Nguyên Liệu',
   phu_luc: 'Phù Lục',
   di_hoa: 'Dị Hỏa',
-  dung_cu: 'Dụng Cụ Luyện Chế',
+  dung_cu: 'Lò Đỉnh & Dụng Cụ',
   phuong_tien: 'Phương Tiện',
   tru_vat: 'Trữ Vật',
-  don_phuong: 'Đơn Phương / Đồ Phổ',
-  di_bao: 'Dị Bảo',
+  don_phuong: 'Bí Phương / Đồ Phổ',
   lenh_bai: 'Lệnh Bài',
-  dac_san: 'Đặc Sản',
-  tap_vat: 'Tạp Vật',
+  dac_san: 'Hàng Buôn / Đặc Sản',
+  khac: 'Khác',
 };
 
 export function removeVietnameseTones(str: string): string {
@@ -74,8 +73,11 @@ export function getItemInfo(itemId: string): ItemInfo {
       id: normId,
       name: p.name,
       quality: p.quality || 1,
-      cat: p.cat || 'Vật phẩm',
-      desc: p.desc
+      cat: p.cat || 'khac',
+      he: p.he || [],
+      hinh: p.hinh || [],
+      desc: p.desc,
+      isShaped: !!(p.hinh && p.hinh.length)
     };
   }
 
@@ -183,7 +185,10 @@ export function getAllAvailableItems(): ItemInfo[] {
           name: p.name,
           quality: p.quality || 1,
           cat: p.cat || 'khac',
-          desc: p.desc
+          he: p.he || [],
+          hinh: p.hinh || [],
+          desc: p.desc,
+          isShaped: !!(p.hinh && p.hinh.length)
         });
       }
     }

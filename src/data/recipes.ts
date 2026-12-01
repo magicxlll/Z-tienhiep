@@ -39,7 +39,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "van",
     "linh_thach": 2,
-    "mo_ta": "Đơn phương nhập môn, thầy lang nào cũng thuộc. Sâm núi phải ninh lửa nhỏ, lửa to thì dược tính bay hết."
+    "mo_ta": "Bí phương nhập môn, thầy lang nào cũng thuộc. Sâm núi phải ninh lửa nhỏ, lửa to thì dược tính bay hết."
   },
   {
     "id": "dp.bo_khi_dan",
@@ -127,7 +127,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "van",
     "linh_thach": 20,
-    "mo_ta": "Đơn phương tông môn giữ kín, không truyền ra phường thị. Mỗi lò chỉ ra một viên, may lắm mới được hai."
+    "mo_ta": "Bí phương tông môn giữ kín, không truyền ra phường thị. Mỗi lò chỉ ra một viên, may lắm mới được hai."
   },
   {
     "id": "dp.kim_sang_duoc",
@@ -157,7 +157,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "van",
     "linh_thach": 2,
-    "mo_ta": "Bản đơn phương của dân vạn chài, lấy sương lá sen thay sâm núi. Lửa phải nhỏ hơn cả đom đóm, sương gặp nóng là bay."
+    "mo_ta": "Bản bí phương của dân vạn chài, lấy sương lá sen thay sâm núi. Lửa phải nhỏ hơn cả đom đóm, sương gặp nóng là bay."
   },
   {
     "id": "dp.bo_khi_dan_cot",
@@ -173,7 +173,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "vu",
     "linh_thach": 3,
-    "mo_ta": "Đơn phương của thợ săn Lang Hoang, dùng hoa mọc trên xương yêu. Phải đốt lửa mạnh cho tan âm khí, không thì uống vào lạnh bụng."
+    "mo_ta": "Bí phương của thợ săn Lang Hoang, dùng hoa mọc trên xương yêu. Phải đốt lửa mạnh cho tan âm khí, không thì uống vào lạnh bụng."
   },
   {
     "id": "dp.bao_huyet_dan_mac",
@@ -188,7 +188,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     ],
     "phu": [],
     "hoa": "vu",
-    "mo_ta": "Đơn phương của đội lạc đà vượt sa mạc. Dây đằng đã mang lửa sẵn, thêm lửa vũ nữa thì đan dễ nổ lò."
+    "mo_ta": "Bí phương của đội lạc đà vượt sa mạc. Dây đằng đã mang lửa sẵn, thêm lửa vũ nữa thì đan dễ nổ lò."
   },
   {
     "id": "dp.thong_mach_dan",
@@ -211,6 +211,46 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "mo_ta": "Hạt lúa kim sắc làm mũi nhọn, hoa dại làm chất dẫn. Phải dùng lửa mạnh cho hạt mềm ra, lửa yếu thì đan còn gai, uống vào đâm kinh mạch."
   },
   {
+    "id": "dp.quan_mach_dan",
+    "nghe": "luyen_dan",
+    "ten": "Quán Mạch Đan phương",
+    "ra": "item.quan_mach_dan",
+    "chu": [
+      {
+        "id": "item.kim_giac",
+        "so": 1
+      },
+      {
+        "id": "item.xuyen_bich_giac",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 60,
+    "mo_ta": "Hai mẩu sừng mài bột, Kim Giác làm mũi, Xuyên Bích Giác mở vách. Lửa vũ nung tới khi bột chảy thành giọt vàng, non lửa thì đan chỉ xuyên được nửa đoạn mạch."
+  },
+  {
+    "id": "dp.thien_mach_dan",
+    "nghe": "luyen_dan",
+    "ten": "Thiên Mạch Đan phương",
+    "ra": "item.thien_mach_dan",
+    "chu": [
+      {
+        "id": "item.thien_tam_ti",
+        "so": 1
+      },
+      {
+        "id": "item.huyen_quan_tuy",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 500,
+    "mo_ta": "Cổ phương lấy tơ tằm trời làm chỉ, tủy cửa ải đại yêu làm nước. Lửa văn rút tơ chạy vòng trong tủy chín chín tám mươi mốt lượt, đứt một lượt là bỏ cả lò."
+  },
+  {
     "id": "dp.tay_tuy_dan",
     "nghe": "luyen_dan",
     "ten": "Tẩy Tủy Đan phương",
@@ -225,6 +265,50 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "hoa": "vu",
     "linh_thach": 8,
     "mo_ta": "Dùng hoa trúng sét để phạt tủy. Lửa phải gấp, hoa gặp lửa chậm sẽ tắt dư lôi, đan ra chỉ còn là cánh hoa khô."
+  },
+  {
+    "id": "dp.cai_menh_dan",
+    "nghe": "luyen_dan",
+    "ten": "Cải Mệnh Đan phương",
+    "ra": "item.cai_menh_dan",
+    "chu": [
+      {
+        "id": "item.loi_sa_hoa",
+        "so": 2
+      },
+      {
+        "id": "item.loi_kiep_truc",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 40,
+    "mo_ta": "Hoa sét dẫn đường, trúc bị sét chẻ làm cốt. Hai thứ phải vào lò cùng lúc, lửa gấp để lôi khí xoắn vào nhau, chậm một nhịp là đan ra chỉ còn tro."
+  },
+  {
+    "id": "dp.dich_cot_dan",
+    "nghe": "luyen_dan",
+    "ten": "Dịch Cốt Đan phương",
+    "ra": "item.dich_cot_dan",
+    "chu": [
+      {
+        "id": "item.u_minh_lan",
+        "so": 1
+      },
+      {
+        "id": "item.giao_chau_lien",
+        "so": 1
+      },
+      {
+        "id": "item.cuu_tue_linh_dao",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 300,
+    "mo_ta": "Cổ phương dời xương đổi mạch, nay ít người dám luyện. Ba vị khác tính phải ủ chung bảy ngày lửa văn, lửa lệch thì cốt tủy người uống đổi sai chỗ."
   },
   {
     "id": "dp.thanh_tam_dan",
@@ -265,6 +349,46 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "hoa": "van",
     "linh_thach": 20,
     "mo_ta": "Nấm tùng với hoa huyết, ninh thành cao đặc như nhựa. Lửa văn ủ ba ngày, vớt bọt đủ bảy lần, bỏ sót một lần là cao nổi cặn."
+  },
+  {
+    "id": "dp.tai_mach_cao",
+    "nghe": "luyen_dan",
+    "ten": "Tái Mạch Cao phương",
+    "ra": "item.tai_mach_cao",
+    "chu": [
+      {
+        "id": "item.han_nguyet_que",
+        "so": 1
+      },
+      {
+        "id": "item.mang_huyet_hoa",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 60,
+    "mo_ta": "Quế hàn cho cái lạnh, hoa huyết cho cái nóng, ninh chung tới khi đen bóng như sơn mài. Lửa văn giữ đều, một vị lấn vị kia là cao chỉ còn bỏng hoặc buốt."
+  },
+  {
+    "id": "dp.ngoc_tuy_cao",
+    "nghe": "luyen_dan",
+    "ten": "Ngọc Tủy Cao phương",
+    "ra": "item.ngoc_tuy_cao",
+    "chu": [
+      {
+        "id": "item.ngoc_tuy",
+        "so": 3
+      },
+      {
+        "id": "item.huyet_ngoc",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 500,
+    "mo_ta": "Cổ phương nấu ba giọt ngọc tủy với một khối huyết ngọc, lửa văn liu riu bốn mươi chín ngày. Huyết ngọc tan hết, cao trong như mỡ đông mới được mở lò."
   },
   {
     "id": "dp.hoan_hon_dan",
@@ -324,7 +448,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "van",
     "linh_thach": 20,
-    "mo_ta": "Đơn phương của đan phòng các đại tông, người ngoài cầu cả đời không được. Lõi cây sống qua ba triều, bông lúa mọc xuyên băng, lửa văn phải giữ suốt bảy ngày bảy đêm."
+    "mo_ta": "Bí phương của đan phòng các đại tông, người ngoài cầu cả đời không được. Lõi cây sống qua ba triều, bông lúa mọc xuyên băng, lửa văn phải giữ suốt bảy ngày bảy đêm."
   },
   {
     "id": "dp.ket_kim_dan",
@@ -340,7 +464,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "van",
     "linh_thach": 40,
-    "mo_ta": "Đơn phương tông môn chỉ trao cho đệ tử đã sắp Kết Đan. Hoa đá khó thấm lửa, lửa văn phải nung lâu cho thấu tận lõi, vội một khắc là hỏng cả lò."
+    "mo_ta": "Bí phương tông môn chỉ trao cho đệ tử đã sắp Kết Đan. Hoa đá khó thấm lửa, lửa văn phải nung lâu cho thấu tận lõi, vội một khắc là hỏng cả lò."
   },
   {
     "id": "dp.duong_anh_dan",
@@ -365,7 +489,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     ],
     "hoa": "van",
     "linh_thach": 20,
-    "mo_ta": "Hạt sen giao làm chủ, một vị thổ linh dược làm nền để giữ anh khỏi trôi. Phải là Đan tông sư mới dám nhóm lò, lửa lệch một tơ là uổng cả hạt sen."
+    "mo_ta": "Hạt Giao Châu Liên làm chủ, một vị thổ linh dược làm nền để giữ anh khỏi trôi. Phải là Đan tông sư mới dám nhóm lò, lửa lệch một tơ là uổng cả hạt sen."
   },
   {
     "id": "dp.cuu_chuyen_kim_dan",
@@ -390,7 +514,23 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     ],
     "hoa": "van",
     "linh_thach": 50,
-    "mo_ta": "Đơn phương cổ truyền từ trước Thiên Môn khép, nét chữ đã nhòe ở hai chỗ. Luyện chín lần, mỗi lần đổi lửa một nhịp, người nào đứt hơi giữa chừng thì lò hỏng."
+    "mo_ta": "Bí phương cổ truyền từ trước Thiên Môn khép, nét chữ đã nhòe ở hai chỗ. Luyện chín lần, mỗi lần đổi lửa một nhịp, người nào đứt hơi giữa chừng thì lò hỏng."
+  },
+  {
+    "id": "dp.xung_quan_dan",
+    "nghe": "luyen_dan",
+    "ten": "Xung Quan Đan phương",
+    "ra": "item.xung_quan_dan",
+    "chu": [
+      {
+        "id": "item.hoa_mac_dang",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 4,
+    "mo_ta": "Một đoạn Hỏa Mạc Đằng, lửa vũ thúc cho nhựa đỏ sôi trào rồi ép lại thành viên. Lửa yếu thì nhựa đặc như keo, đan không đẩy nổi chân khí."
   },
   {
     "id": "dp.pha_chuong_dan",
@@ -520,14 +660,14 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "ra": "item.bo_thien_dan",
     "chu": [
       {
-        "id": "item.that_khieu_linh_ngau",
-        "so": 1
+        "id": "item.long_tu_thao",
+        "so": 4
       }
     ],
     "phu": [],
     "hoa": "van",
     "linh_thach": 300,
-    "mo_ta": "Thất Khiếu Linh Ngẫu bỏ nguyên củ vào lò, lửa văn thổi qua bảy lỗ cho tiếng sáo đều. Giữ trăm ngày, tiếng sáo tắt giữa chừng là hỏng cả lò."
+    "mo_ta": "Long Tu Thảo bỏ nguyên bó vào lò, lửa văn thổi qua cho sợi cỏ không rối. Giữ trăm ngày, lửa chùng giữa chừng là hỏng cả lò."
   },
   {
     "id": "dp.tich_doc_dan",
@@ -663,7 +803,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "van",
     "linh_thach": 2,
-    "mo_ta": "Đơn phương của người giữ chùa, chép cho kẻ muốn tập ngồi thiền. Sâm núi ninh lửa nhỏ tới khi nước đặc như mật."
+    "mo_ta": "Bí phương của người giữ chùa, chép cho kẻ muốn tập ngồi thiền. Sâm núi ninh lửa nhỏ tới khi nước đặc như mật."
   },
   {
     "id": "dp.khai_nguyen_dan",
@@ -852,7 +992,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "vu",
     "linh_thach": 200,
-    "mo_ta": "Đơn phương cổ, viết rằng nội đan yêu vương còn giữ chút linh trí, phải lửa vũ đốt sạch rồi mới dám cho nguyên anh nuốt."
+    "mo_ta": "Bí phương cổ, viết rằng nội đan yêu vương còn giữ chút linh trí, phải lửa vũ đốt sạch rồi mới dám cho nguyên anh nuốt."
   },
   {
     "id": "dp.duong_than_dan",
@@ -892,7 +1032,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "phu": [],
     "hoa": "van",
     "linh_thach": 300,
-    "mo_ta": "Đơn phương chép trên vách đá một động phủ cổ, chữ cuối bị đục mất. Bàn đào vạn năm làm chủ, lò phải đốt suốt một năm không tắt."
+    "mo_ta": "Bí phương chép trên vách đá một động phủ cổ, chữ cuối bị đục mất. Bàn đào vạn năm làm chủ, lò phải đốt suốt một năm không tắt."
   },
   {
     "id": "dp.loi_am_dan",
@@ -1398,6 +1538,184 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "hoa": "van",
     "linh_thach": 60,
     "mo_ta": "Hai giọt ngọc tủy làm vỏ, một đốm dược linh làm nhân. Lửa văn giữ lâu, tủy đông lại trong suốt mới được mở lò."
+  },
+  {
+    "id": "dp.tai_tao_dan",
+    "nghe": "luyen_dan",
+    "ten": "Tái Tạo Đan phương",
+    "ra": "item.tai_tao_dan",
+    "chu": [
+      {
+        "id": "item.mang_hon_chi",
+        "so": 1
+      }
+    ],
+    "phu": [
+      {
+        "loai": "linh_duoc",
+        "he": [
+          "moc"
+        ],
+        "pham": 3,
+        "so": 1
+      }
+    ],
+    "hoa": "van",
+    "linh_thach": 100,
+    "mo_ta": "Mầm hồn chi đỏ như than ủ, thêm một vị mộc linh dược để giữ sinh khí khỏi tản. Lửa văn phải đều tay suốt một đêm, lúc lửa tắt thì đan vừa chín."
+  },
+  {
+    "id": "dp.van_sinh_dan",
+    "nghe": "luyen_dan",
+    "ten": "Vạn Sinh Đan phương",
+    "ra": "item.van_sinh_dan",
+    "chu": [
+      {
+        "id": "item.cuu_tue_linh_dao",
+        "so": 1
+      }
+    ],
+    "phu": [
+      {
+        "loai": "linh_duoc",
+        "he": [
+          "moc"
+        ],
+        "pham": 5,
+        "so": 1
+      }
+    ],
+    "hoa": "van",
+    "linh_thach": 1000,
+    "mo_ta": "Cửu tuế linh đào làm chủ, thêm một vị mộc linh dược phẩm cao cho khí rừng thấm trọn. Tiếng mưa rơi lên lò phải nghe cho ra nhịp, lệch nhịp là đan mất sinh khí."
+  },
+  {
+    "id": "dp.dinh_nhan_dan",
+    "nghe": "luyen_dan",
+    "ten": "Định Nhan Đan phương",
+    "ra": "item.dinh_nhan_dan",
+    "chu": [
+      {
+        "id": "item.giao_chau_lien",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 60,
+    "mo_ta": "Bí phương các nữ tu truyền tay nhau. Giao liên ngậm sương lạnh, lửa văn giữ cho cánh sen không rụng, đan thành thì thoảng hương lê."
+  },
+  {
+    "id": "dp.hoi_nhan_dan",
+    "nghe": "luyen_dan",
+    "ten": "Hồi Nhan Đan phương",
+    "ra": "item.hoi_nhan_dan",
+    "chu": [
+      {
+        "id": "item.van_tai_tuyet_lien",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 300,
+    "mo_ta": "Chỉ một đóa tuyết liên vạn năm, không thêm vị nào khác cho khỏi pha tạp sinh cơ. Lửa văn phải lạnh tay, nóng quá thì cánh sen chảy thành nước, đan mất linh."
+  },
+  {
+    "id": "dp.hoan_hon_dan_dang",
+    "nghe": "luyen_dan",
+    "ten": "Hoàn Hồn Đan phương (minh đăng thảo)",
+    "ra": "item.hoan_hon_dan",
+    "chu": [
+      {
+        "id": "item.minh_dang_thao",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 20,
+    "mo_ta": "Hai ngọn cỏ đèn mộ thay lõi gỗ và hoa huyết, dẫn hồn về mà không cần yêu đan. Lửa văn, phải luyện lúc trời tối."
+  },
+  {
+    "id": "dp.tran_hon_dan_chi",
+    "nghe": "luyen_dan",
+    "ten": "Trấn Hồn Đan phương (âm hồn chi)",
+    "ra": "item.tran_hon_dan",
+    "chu": [
+      {
+        "id": "item.am_hon_chi",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 50,
+    "mo_ta": "Linh chi hang tối thay quế băng, lấy âm mà trấn hồn. Hấp cách thủy bảy ngày, mở lò nghe tiếng rên khẽ là được."
+  },
+  {
+    "id": "dp.van_tam_dan_sam",
+    "nghe": "luyen_dan",
+    "ten": "Vấn Tâm Đan phương (hoàng tuyền sâm)",
+    "ra": "item.van_tam_dan",
+    "chu": [
+      {
+        "id": "item.hoang_tuyen_sam",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 300,
+    "mo_ta": "Sâm suối vàng ninh trong nước giếng mộ, người canh lò nhìn vào nồi sẽ thấy lại chuyện cũ của mình. Ai quay mặt đi thì lò tắt."
+  },
+  {
+    "id": "dp.hoi_xuan_dan_ne_thu",
+    "nghe": "luyen_dan",
+    "ten": "Hồi Xuân Đan phương (hoàng nê thu)",
+    "ra": "item.hoi_xuan_dan",
+    "chu": [
+      {
+        "id": "item.hoang_ne_thu",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 2,
+    "mo_ta": "Đơn của dân đầm, lấy chạch vàng thay sâm núi. Ninh nhừ cả xương rồi mới vo viên, lửa to thì thịt khét mà dược tính chưa ra."
+  },
+  {
+    "id": "dp.tinh_phach_dan_bang_tam",
+    "nghe": "luyen_dan",
+    "ten": "Tĩnh Phách Đan phương (băng tâm ngư)",
+    "ra": "item.tinh_phach_dan",
+    "chu": [
+      {
+        "id": "item.bang_tam_ngu",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 40,
+    "mo_ta": "Chỉ lấy hai quả tim cá trong như băng, thịt bỏ. Tim phải vào lò lúc còn lạnh, để ấm lên là tan thành nước."
+  },
+  {
+    "id": "dp.tai_mach_cao_huyet_ngu",
+    "nghe": "luyen_dan",
+    "ten": "Tái Mạch Cao phương (bích huyết ngư)",
+    "ra": "item.tai_mach_cao",
+    "chu": [
+      {
+        "id": "item.bich_huyet_ngu",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 200,
+    "mo_ta": "Máu cá xanh không đông, lửa văn rút cạn dần thành cao. Kinh mạch đứt thấm cao vào thì liền lại như rễ cây gặp nước."
   },
   {
     "id": "dp.thiet_kiem",
@@ -3558,6 +3876,170 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "mo_ta": "Lấy ngọc trai ngư cơ làm hạt cái, tụ nước biển quanh thành chuỗi châu. Người luyện bịt tai, nghe tiếng hát là lạc tay."
   },
   {
+    "id": "dp.tich_hon_kiem",
+    "nghe": "luyen_bao",
+    "ten": "Tịch Hồn Kiếm đồ phổ",
+    "ra": "item.tich_hon_kiem",
+    "chu": [
+      {
+        "id": "item.u_minh_thiet",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 5,
+    "mo_ta": "Sắt u minh nung tới đỏ sẫm rồi tôi trong nước giếng cạn dưới nghĩa trang. Lưỡi ra không phản quang mới là thành."
+  },
+  {
+    "id": "dp.am_anh_toa",
+    "nghe": "luyen_bao",
+    "ten": "Ám Ảnh Tỏa đồ phổ",
+    "ra": "item.am_anh_toa",
+    "chu": [
+      {
+        "id": "item.u_minh_thiet",
+        "so": 2
+      },
+      {
+        "id": "item.minh_hon_sa",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 20,
+    "mo_ta": "Kéo sắt u minh thành sợi mảnh, mỗi mắt xích lăn qua cát hồn một lượt. Lửa văn giữ suốt đêm, xích nguội tự cuộn lại như rắn."
+  },
+  {
+    "id": "dp.tich_am_y",
+    "nghe": "luyen_bao",
+    "ten": "Tịch Âm Y đồ phổ",
+    "ra": "item.tich_am_y",
+    "chu": [
+      {
+        "id": "item.tich_hon_tinh",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 10,
+    "mo_ta": "Tơ nhện hang sâu ngâm với bột tịch hồn tinh ba ngày rồi mới dệt. Lửa văn hong khô, áo ra sờ vào ẩm như sương."
+  },
+  {
+    "id": "dp.khon_hon_phien",
+    "nghe": "luyen_bao",
+    "ten": "Khốn Hồn Phiên đồ phổ",
+    "ra": "item.khon_hon_phien",
+    "chu": [
+      {
+        "id": "item.huyen_am_cot",
+        "so": 1
+      },
+      {
+        "id": "item.minh_hon_sa",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 30,
+    "mo_ta": "Xương huyền âm làm cán, vải cờ nhuộm cát hồn chín lượt. Huyết luyện cho cờ nhận chủ, phất thử mà gió không cuộn là hỏng."
+  },
+  {
+    "id": "dp.toai_phach_thu",
+    "nghe": "luyen_bao",
+    "ten": "Toái Phách Thứ đồ phổ",
+    "ra": "item.toai_phach_thu",
+    "chu": [
+      {
+        "id": "item.huyen_am_cot",
+        "so": 3
+      },
+      {
+        "id": "item.u_minh_thiet",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 100,
+    "mo_ta": "Ba đốt xương huyền âm ép lại làm một, bọc mũi sắt u minh. Lửa mạnh mà nhanh, để lâu xương nứt dọc là bỏ."
+  },
+  {
+    "id": "dp.khu_thi_linh_moc",
+    "nghe": "luyen_bao",
+    "ten": "Khu Thi Linh đồ phổ (táng âm mộc)",
+    "ra": "item.khu_thi_linh",
+    "chu": [
+      {
+        "id": "item.thi_hach",
+        "so": 1
+      },
+      {
+        "id": "item.tang_am_moc",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 50,
+    "mo_ta": "Khoét gỗ quan tài làm thân chuông, treo thi hạch làm quả lắc. Chuông gỗ kêu đục mà xác lại nghe rõ hơn chuông đồng."
+  },
+  {
+    "id": "dp.than_hanh_ngoa_thoa",
+    "nghe": "luyen_bao",
+    "ten": "Thần Hành Ngoa đồ phổ (tiễn thoa ngư)",
+    "ra": "item.than_hanh_ngoa",
+    "chu": [
+      {
+        "id": "item.tien_thoa_ngu",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 5,
+    "mo_ta": "Bong bóng cá thổi căng, phơi khô, lót hai lớp dưới đế giày. Giẫm xuống như giẫm lên sóng, chân tự nảy lên trước khi kịp mỏi."
+  },
+  {
+    "id": "dp.lien_co_no",
+    "nghe": "luyen_bao",
+    "ten": "Liên Cơ Nỗ đồ phổ",
+    "ra": "item.lien_co_no",
+    "chu": [
+      {
+        "id": "item.kim_cot_ngu",
+        "so": 3
+      },
+      {
+        "id": "item.han_thiet",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 40,
+    "mo_ta": "Xương cá vàng mài thành bảy chốt lẫy, hàn thiết đúc thân nỏ. Chốt sắt bóp trăm lần là mòn, chốt xương cá bóp vạn lần vẫn khít."
+  },
+  {
+    "id": "dp.doan_lang_kiem",
+    "nghe": "luyen_bao",
+    "ten": "Đoạn Lãng Kiếm đồ phổ",
+    "ra": "item.doan_lang_kiem",
+    "chu": [
+      {
+        "id": "item.kiem_vi_ngu",
+        "so": 3
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 600,
+    "mo_ta": "Ba đuôi cá ghép dọc làm lưỡi, mỗi nhát búa lại nhúng vào nước sông. Lưỡi thành thì gợn như vây cá, vung lên nghe tiếng sóng vỡ."
+  },
+  {
     "id": "dp.quy_tuc_phu",
     "nghe": "che_phu",
     "ten": "Quy Tức Phù phương",
@@ -3574,7 +4056,7 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     ],
     "phu": [],
     "hoa": "van",
-    "linh_thach": 100,
+    "linh_thach": 135,
     "mo_ta": "Khép trận văn trong giấy ngọc để tìm lại trận đã biết cùng Thổ."
   },
   {
@@ -4505,6 +4987,30 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "mo_ta": "Hạt kim mạch đạo nghiền mịn rắc lên mực còn ướt. Chấm trăm chấm liền một hơi, chấm nào cũng phải nhọn."
   },
   {
+    "id": "dp.doc_thich_phu",
+    "nghe": "che_phu",
+    "ten": "Độc Thích Phù phương",
+    "ra": "item.doc_thich_phu",
+    "chu": [
+      {
+        "id": "item.chu_sa",
+        "so": 1
+      },
+      {
+        "id": "item.phu_chi",
+        "so": 1
+      },
+      {
+        "id": "item.thanh_doc_nang",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 4,
+    "mo_ta": "Bóp hai túi nọc rết vào chu sa, mực ngả xanh. Nét gai phải hất bút một hơi, chần chừ thì gai cùn."
+  },
+  {
     "id": "dp.thanh_xa_phu",
     "nghe": "che_phu",
     "ten": "Thanh Xà Phù phương",
@@ -4736,6 +5242,33 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "mo_ta": "Hai hạt thủy linh châu ngâm trong nghiên qua đêm, mực loãng như nước. Vẽ trên giấy ướt, nét nhòe mà không được đứt."
   },
   {
+    "id": "dp.doan_truong_phu",
+    "nghe": "che_phu",
+    "ten": "Đoạn Trường Phù phương",
+    "ra": "item.doan_truong_phu",
+    "chu": [
+      {
+        "id": "item.chu_sa",
+        "so": 2
+      },
+      {
+        "id": "item.phu_chi",
+        "so": 3
+      },
+      {
+        "id": "item.yeu_huyet_mac",
+        "so": 2
+      },
+      {
+        "id": "item.ngo_cong_doc_nang",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "mo_ta": "Hai túi độc rết yêu ngâm mực qua đêm. Dây leo vẽ chậm từng đốt, người vẽ ngậm lá cam thảo cho khỏi say độc."
+  },
+  {
     "id": "dp.viem_vu_phu",
     "nghe": "che_phu",
     "ten": "Viêm Vũ Phù phương",
@@ -4917,6 +5450,34 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "hoa": "vu",
     "linh_thach": 300,
     "mo_ta": "Hai hạt lôi linh châu tán mịn, rắc lên mực lúc trời gầm. Nét phù như tia chớp, chần chừ một nhịp là lôi khí đánh ngược."
+  },
+  {
+    "id": "dp.chuong_vu_phu",
+    "nghe": "che_phu",
+    "ten": "Chướng Vụ Phù phương",
+    "ra": "item.chuong_vu_phu",
+    "chu": [
+      {
+        "id": "item.chu_sa",
+        "so": 3
+      },
+      {
+        "id": "item.phu_chi",
+        "so": 3
+      },
+      {
+        "id": "item.yeu_huyet_mac",
+        "so": 3
+      },
+      {
+        "id": "item.chuong_doc_tinh",
+        "so": 3
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 200,
+    "mo_ta": "Mở nút ba bình chướng độc tinh cho khí độc tan vào nghiên. Vẽ ngoài trời, nét loang như sương, phải xong trước khi khí độc bay hết."
   },
   {
     "id": "dp.luu_tinh_phu",
@@ -5312,6 +5873,38 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "mo_ta": "Cành ngô đồng ngâm với hư linh phách tới khi nảy mầm. Vẽ phù theo đường mầm mọc, mầm ngừng thì bút ngừng."
   },
   {
+    "id": "dp.hu_dang_phu",
+    "nghe": "che_phu",
+    "ten": "Hủ Đằng Phù phương",
+    "ra": "item.hu_dang_phu",
+    "chu": [
+      {
+        "id": "item.chu_sa",
+        "so": 3
+      },
+      {
+        "id": "item.phu_chi",
+        "so": 3
+      },
+      {
+        "id": "item.yeu_huyet_mac",
+        "so": 3
+      },
+      {
+        "id": "item.hu_linh_phach",
+        "so": 1
+      },
+      {
+        "id": "item.chuong_doc_tinh",
+        "so": 3
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 1000,
+    "mo_ta": "Hư linh phách ngâm trong chướng độc tinh tới khi mực đen như bùn ao. Dây leo vẽ từ gốc lên ngọn, chậm như cây mọc, mỗi đốt một hơi thở."
+  },
+  {
     "id": "dp.thu_thu_phu",
     "nghe": "che_phu",
     "ten": "Thu Thú Phù phương",
@@ -5361,6 +5954,109 @@ export const FALLBACK_RECIPES: RecipeInfo[] = [
     "hoa": "van",
     "linh_thach": 10,
     "mo_ta": "Chín vòng dây leo lồng nhau, vòng nào đứt nét là phù không giữ nổi thú."
+  },
+  {
+    "id": "dp.u_hon_phu",
+    "nghe": "che_phu",
+    "ten": "U Hồn Phù phương",
+    "ra": "item.u_hon_phu",
+    "chu": [
+      {
+        "id": "item.chu_sa",
+        "so": 1
+      },
+      {
+        "id": "item.phu_chi",
+        "so": 1
+      },
+      {
+        "id": "item.oan_hon_ty",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 4,
+    "mo_ta": "Quấn một sợi oán hồn ty quanh ngòi bút rồi mới chấm mực. Vẽ trong phòng tắt đèn, nét phù tự hiện màu tro."
+  },
+  {
+    "id": "dp.thuc_cot_phu",
+    "nghe": "che_phu",
+    "ten": "Thực Cốt Phù phương",
+    "ra": "item.thuc_cot_phu",
+    "chu": [
+      {
+        "id": "item.chu_sa",
+        "so": 2
+      },
+      {
+        "id": "item.phu_chi",
+        "so": 3
+      },
+      {
+        "id": "item.yeu_huyet_mac",
+        "so": 2
+      },
+      {
+        "id": "item.cuong_thi_nha",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "linh_thach": 40,
+    "mo_ta": "Mài nanh cương thi trong nghiên đá tới khi mực đen bóng. Người vẽ đeo bao tay, giọt mực rơi xuống bàn là gỗ mục một lỗ."
+  },
+  {
+    "id": "dp.doan_sinh_phu",
+    "nghe": "che_phu",
+    "ten": "Đoạn Sinh Phù phương",
+    "ra": "item.doan_sinh_phu",
+    "chu": [
+      {
+        "id": "item.chu_sa",
+        "so": 3
+      },
+      {
+        "id": "item.phu_chi",
+        "so": 3
+      },
+      {
+        "id": "item.yeu_huyet_mac",
+        "so": 3
+      },
+      {
+        "id": "item.phi_cuong_tuy",
+        "so": 1
+      }
+    ],
+    "phu": [],
+    "hoa": "van",
+    "mo_ta": "Một thìa tủy Phi Cương hòa vào mực, nghiên phải đậy nắp kẻo mực bò ra. Vẽ một hơi, ngừng bút là mực đông lại."
+  },
+  {
+    "id": "dp.thien_loi_phu_thien",
+    "nghe": "che_phu",
+    "ten": "Thiên Lôi Phù phương (lôi văn thiện)",
+    "ra": "item.thien_loi_phu",
+    "chu": [
+      {
+        "id": "item.chu_sa",
+        "so": 3
+      },
+      {
+        "id": "item.phu_chi",
+        "so": 3
+      },
+      {
+        "id": "item.loi_van_thien",
+        "so": 2
+      }
+    ],
+    "phu": [],
+    "hoa": "vu",
+    "linh_thach": 400,
+    "mo_ta": "Máu lươn vằn tím thay lôi linh châu, pha thẳng vào chu sa. Mực còn giật tê đầu bút, phải vẽ một hơi trước khi máu nguội."
   },
   {
     "id": "dp.tran_thach_bich",

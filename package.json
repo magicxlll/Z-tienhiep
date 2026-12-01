@@ -1,7 +1,7 @@
 {
   "name": "z-tienhiep",
-  "version": "3.5.0",
-  "description": "Bộ công cụ MOD, Hỗ trợ và Tự động hóa Web Game Vạn Kiếp Tu Tiên (Ma Đạo & Ngự Linh, Cổ Phong Xianxia)",
+  "version": "4.0.0",
+  "description": "Bộ công cụ MOD, Hỗ trợ và Tự động hóa Web Game Vạn Kiếp Tu Tiên v4.0 (Bản Mệnh Pháp Bảo, 16 Huyết Mạch Yêu Tộc, Ấp Trứng Ngự Linh, 13 Hệ Ý Cảnh, 2,090 Vật Phẩm)",
   "main": "dist/van-kiep-tu-tien-mod.user.js",
   "scripts": {
     "build": "node build.mjs",

@@ -1,6 +1,7 @@
 // MERIDIAN & EQUIPMENT OPTIMIZER ENGINE
 import { getGameState, copyObj, setGameState, persistGameSave, gWin } from '../core/bridge';
 import { getItemInfo, getAllAvailableItems, ItemInfo } from '../data/items';
+import { THE_CHAT_DB } from '../data/presets';
 import { notify, buildSyncedXepTui } from '../core/mutator';
 
 export const FALLBACK_KHUON: Record<string, string> = {
@@ -153,6 +154,11 @@ export function getMeridianLayout(physiqueId: string): MeridianLayout {
     }
   } catch (e) {}
 
+  const dbTc = THE_CHAT_DB[physiqueId];
+  if (dbTc && dbTc.khuon) {
+    return parseKhuon(dbTc.khuon);
+  }
+
   const fbStr = FALLBACK_KHUON[physiqueId] || FALLBACK_KHUON['the_chat.pham_the'];
   return parseKhuon(fbStr);
 }
@@ -170,7 +176,7 @@ export function qg(t: MeridianLayout, n: number): number[] {
 }
 
 // TƯƠNG SINH - TƯƠNG KHẮC CYCLE RULES
-const EX: Record<string, string> = { loi: 'moc', phong: 'moc', bang: 'thuy' };
+const EX: Record<string, string> = { loi: 'moc', phong: 'moc', bang: 'thuy', am: 'thuy' };
 const LX: Record<string, string> = { moc: 'hoa', hoa: 'tho', tho: 'kim', kim: 'thuy', thuy: 'moc' };
 const DX: Record<string, string> = { kim: 'moc', moc: 'tho', tho: 'thuy', thuy: 'hoa', hoa: 'kim' };
 
@@ -427,14 +433,15 @@ export function evaluatePlacedShards(
   return { total: r.length, thong: r.filter(s => s.thong).length, green: greenBorders, red: redBorders };
 }
 
-// 6 DIVINE EQUIPMENT ITEMS
+// 7 DIVINE EQUIPMENT ITEMS
 export const TOP_EQUIPMENT = {
-  tru_vat: 'item.can_khon_gioi',      // Phẩm 8, Càn Khôn Giới (+1000 ô)
-  di_hoa: 'item.cuu_u_hoang_hoa',     // Phẩm 8, Cửu U Hoàng Hỏa
-  luyen_dan: 'item.dan_lo_tien',       // Phẩm 6, Thái Thượng đan lô
-  che_phu: 'item.phu_but_tien',        // Phẩm 6, Lôi Mộc Phù Bút
-  luyen_bao: 'item.khi_lo_tien',       // Phẩm 6, Thái Sơ đỉnh
-  di_lai: 'item.thai_hu_chu'          // Phẩm 8, Thái Hư Chu
+  tru_vat: 'item.can_khon_gioi',        // Phẩm 8, Càn Khôn Giới (+60 ô)
+  di_hoa: 'item.cuu_u_hoang_hoa',       // Phẩm 8, Cửu U Hoàng Hỏa
+  luyen_dan: 'item.hon_nguyen_dan_dinh', // Phẩm 8, Hỗn Nguyên Đan Đỉnh
+  che_phu: 'item.phu_but_tien',         // Phẩm 6, Lôi Mộc Phù Bút
+  luyen_bao: 'item.khi_lo_tien',        // Phẩm 6, Thái Sơ Đỉnh
+  tran_phap: 'item.tran_but_tien',      // Phẩm 6, Huyền Cơ Trận Bút
+  di_lai: 'item.thai_hu_chu'            // Phẩm 8, Thái Hư Chu
 };
 
 // PRESET BUILDS BY ELEMENT: BALANCED CP (CONDUITS) & PK (ARTIFACTS)
@@ -572,16 +579,25 @@ export const ELEMENT_BUILDS: Record<string, {
   },
   toan_nang: {
     name: '🌟 Toàn Năng Thần Cấp (Top Phẩm 8)',
-    elements: ['kim', 'moc', 'thuy', 'hoa', 'tho', 'bang', 'phong', 'loi'],
-    linhCanPham: 'thien',
+    elements: ['kim', 'moc', 'thuy', 'hoa', 'tho', 'bang', 'phong', 'loi', 'am'],
+    linhCanPham: 'ngu_hanh',
     items: [
       'item.luan_hoi_chan_kinh',
       'item.yeu_hoang_huyet_kinh',
+      'item.lieu_nguyen_hoa_kinh',
+      'item.ham_thien_quyen_kinh',
+      'item.thien_mon_loi_luc',
+      'item.than_nong_bach_thao_kinh',
       'item.phong_thien_an',
-      'item.ngu_to_hop_dao_quyet',
-      'item.thien_ma_chan_kinh',
-      'item.huyet_ma_thien_dao',
-      'item.nhu_lai_tang_kinh',
+      'item.bo_de_xa_loi',
+      'item.van_doc_ho_lo',
+      'item.am_huyet_ma_bat',
+      'item.van_tai_han_tinh',
+      'item.van_linh_cot_dich',
+      'item.cuu_cung_tran_do',
+      'item.cam_lo_tinh_binh',
+      'item.tu_linh_chau',
+      'item.do_hon_linh',
       'item.bat_chiet_kiem',
       'item.tam_sinh_thach',
       'item.thai_co_long_lan',
@@ -593,7 +609,7 @@ export const ELEMENT_BUILDS: Record<string, {
   },
   ma_dao: {
     name: '🩸 Huyết Ma / Ma Tu (Ma Đạo Tối Thượng)',
-    elements: ['hoa', 'kim', 'thuy'],
+    elements: ['hoa', 'kim', 'thuy', 'am'],
     linhCanPham: 'bien_di',
     items: [
       'item.thien_ma_chan_kinh',
@@ -602,14 +618,108 @@ export const ELEMENT_BUILDS: Record<string, {
       'item.hoa_huyet_dai_phap',
       'item.nhiep_hon_dai_phap',
       'item.yeu_hoang_huyet_kinh',
-      'item.cuu_u_am_hoa',
+      'item.am_huyet_ma_bat',
+      'item.xich_uyen_ma_kiem',
+      'item.huyet_tuyen_ma_binh',
       'item.huyet_ha_phien',
       'item.van_hon_chu',
       'item.nhiep_hon_linh',
       'item.phe_huyet_ma_dao',
-      'item.van_doc_phien',
+      'item.van_doc_ho_lo',
       'item.van_kiep_hon_dang',
       'item.toai_thien_kiem'
+    ]
+  },
+  am_tu: {
+    name: '🌑 Cửu U / Ám Tu (Ám Linh Căn & Quỷ Đạo)',
+    elements: ['am', 'thuy', 'bang'],
+    linhCanPham: 'bien_di',
+    items: [
+      'item.cuu_minh_chan_kinh',
+      'item.am_nguyet_quyet',
+      'item.doat_phach_thu',
+      'item.vo_anh_sat_kinh',
+      'item.mac_uyen_kinh',
+      'item.u_tung_tam_kinh',
+      'item.vo_minh_kiem',
+      'item.minh_ha_chung',
+      'item.u_minh_quy_liem',
+      'item.bi_ngan_tram',
+      'item.am_ti_an',
+      'item.doan_hon_dao',
+      'item.tich_minh_phien',
+      'item.dan_hon_dang',
+      'item.van_tai_han_tinh',
+      'item.do_hon_linh'
+    ]
+  },
+  doc_tu: {
+    name: '☠️ Vạn Độc / Cổ Sư (Độc Đan & Cổ Trùng)',
+    elements: ['moc', 'thuy', 'hoa'],
+    linhCanPham: 'chan',
+    items: [
+      'item.than_nong_bach_thao_kinh',
+      'item.van_doc_ho_lo',
+      'item.cuu_doc_thien_la',
+      'item.phan_doc_chan_kinh',
+      'item.tu_sa_doc_cham',
+      'item.van_co_thien_kinh',
+      'item.bach_doc_ho_lo',
+      'item.doc_long_tho_tuc',
+      'item.van_thi_doc_vu',
+      'item.thuc_doc_tam_kinh',
+      'item.co_mau_tam_kinh',
+      'item.van_doc_phien',
+      'item.ngu_co_dich',
+      'item.thai_co_yeu_dan',
+      'item.cam_lo_tinh_binh',
+      'item.thai_co_long_lan'
+    ]
+  },
+  nhac_tu: {
+    name: '🎵 Cầm Tiêu / Nhạc Tu (Âm Luật & Phật Âm)',
+    elements: ['kim', 'am', 'thuy'],
+    linhCanPham: 'bien_di',
+    items: [
+      'item.phuc_hy_cam',
+      'item.minh_ha_chung',
+      'item.dai_phan_thien_chung',
+      'item.van_linh_cot_dich',
+      'item.hac_le_tieu',
+      'item.than_chung_mo_co',
+      'item.tang_hon_chung',
+      'item.tieu_vi_cam',
+      'item.pham_am_chan_ma_cong',
+      'item.bat_bao_kim_chung',
+      'item.hoi_am_thuan',
+      'item.phi_lan_tieu',
+      'item.thuy_hac_cam_tam_kinh',
+      'item.thuy_hac_cuu_am_tieu',
+      'item.bo_de_xa_loi',
+      'item.tu_linh_chau'
+    ]
+  },
+  tran_tu: {
+    name: '🧭 Trận Sư / Bát Quái (Trận Bàn & Chiến Kỳ)',
+    elements: ['tho', 'kim', 'thuy'],
+    linhCanPham: 'chan',
+    items: [
+      'item.cuu_cung_tran_do',
+      'item.doan_thien_chien_ky',
+      'item.bat_chu_tran_than_quyet',
+      'item.cuu_chau_tran_dia_quyet',
+      'item.tru_tien_tran_do',
+      'item.tran_hai_an_tam',
+      'item.ho_gia_khoi_ky',
+      'item.dan_kiep_loi_ky',
+      'item.tran_son_tran_ban',
+      'item.linh_lung_tran_nhac_thap',
+      'item.huyet_luong_tran_quan_ky',
+      'item.pha_cam_tran_ban',
+      'item.gia_cat_bat_tran_ban',
+      'item.ham_thien_quyen_kinh',
+      'item.phong_thien_an',
+      'item.thai_co_long_lan'
     ]
   },
   ngu_linh: {
@@ -617,41 +727,45 @@ export const ELEMENT_BUILDS: Record<string, {
     elements: ['moc', 'thuy', 'tho'],
     linhCanPham: 'thien',
     items: [
+      'item.van_thu_sinh_hoan',
+      'item.van_yeu_trieu_lenh',
+      'item.thu_hoang_chan_kinh',
+      'item.thu_yeu_vong',
+      'item.van_thu_quy_tong',
+      'item.khon_yeu_tac',
       'item.van_thu_trieu_phong',
       'item.kien_moc_thien_kinh',
       'item.truong_sinh_chan_kinh',
-      'item.thanh_de_truong_xuan_kinh',
       'item.huyen_vu_chan_kinh',
       'item.yeu_hoang_huyet_kinh',
-      'item.ngu_to_hop_dao_quyet',
-      'item.ngu_thu_hoan',
-      'item.ngu_thu_lenh',
+      'item.yeu_hoang_phien',
       'item.van_yeu_phien',
-      'item.thanh_moc_tu_linh_chau',
       'item.thai_co_long_lan',
-      'item.hon_thien_lang',
-      'item.nghich_lan_thuan'
+      'item.nghich_lan_thuan',
+      'item.van_linh_cot_dich'
     ]
   },
   luyen_thi: {
     name: '🧟 Thi Khôi / Quỷ Đạo (Luyện Thi & Câu Hồn)',
-    elements: ['tho', 'kim', 'bang'],
+    elements: ['tho', 'thuy', 'am'],
     linhCanPham: 'bien_di',
     items: [
-      'item.thiet_thi_khoi',
-      'item.cuong_thi_tuong',
+      'item.hoang_tuyen_quy_kinh',
+      'item.cuu_am_thi_quan',
+      'item.bat_hu_thi_kinh',
+      'item.u_minh_quy_dien',
+      'item.thi_vuong_cot_truong',
+      'item.cuu_u_thi_kinh',
+      'item.huyen_am_thi_dinh',
+      'item.thi_hong_cong',
+      'item.bang_thi_cot_kiem',
+      'item.van_thi_doc_vu',
       'item.nhiep_hon_dai_phap',
-      'item.bat_diet_kim_than',
-      'item.huyen_vu_chan_kinh',
-      'item.khon_nguyen_than_kinh',
-      'item.luan_hoi_chan_kinh',
-      'item.nhan_cu',
-      'item.thi_khoi_hach',
-      'item.hu_linh_phach',
-      'item.ban_son_an',
-      'item.nghich_lan_thuan',
-      'item.thai_co_long_lan',
-      'item.van_kiep_hon_dang'
+      'item.u_minh_quy_liem',
+      'item.minh_ha_chung',
+      'item.do_hon_linh',
+      'item.van_kiep_hon_dang',
+      'item.ham_thien_quyen_kinh'
     ]
   }
 };
@@ -659,7 +773,7 @@ export const ELEMENT_BUILDS: Record<string, {
 /**
  * Auto-optimize meridian shard placement from player's existing inventory
  * Tunes meridian colors to match shard elements (100% resonance, zero conflict)
- * Automatically equips best 6 items in trangBi from inventory
+ * Automatically equips best 7 items in trangBi from inventory
  */
 export function autoOptimizeFromBag(): boolean {
   const state = getGameState();
@@ -726,12 +840,17 @@ export function autoOptimizeFromBag(): boolean {
   }));
 
   oldKm.manh = newManh;
+  const existingLinhNgo: string[] = Array.isArray(oldKm.daLinhNgo) ? [...oldKm.daLinhNgo] : [];
+  candidateItems.forEach(it => {
+    if (!existingLinhNgo.includes(it.id)) existingLinhNgo.push(it.id);
+  });
+  oldKm.daLinhNgo = existingLinhNgo;
   oldKm.mau = mau;
   oldKm.trangThai = trangThai;
   oldKm.cho = { mo: 99, doiMau: 99 };
   nv.kinhMach = oldKm;
 
-  // 4. Equip best gear from bag into trangBi (6 slots)
+  // 4. Equip best gear from bag into trangBi (7 slots)
   const currentTrangBi = copyObj(nv.trangBi || {});
   const allAvailable = getAllAvailableItems();
 
@@ -741,6 +860,7 @@ export function autoOptimizeFromBag(): boolean {
     luyen_dan: [],
     che_phu: [],
     luyen_bao: [],
+    tran_phap: [],
     di_lai: []
   };
 
@@ -749,9 +869,18 @@ export function autoOptimizeFromBag(): boolean {
       if (it.cat === 'tru_vat') slotItems.tru_vat.push(it);
       else if (it.cat === 'di_hoa') slotItems.di_hoa.push(it);
       else if (it.cat === 'dung_cu') {
-        if (it.id.includes('dan_lo')) slotItems.luyen_dan.push(it);
-        else if (it.id.includes('phu_but')) slotItems.che_phu.push(it);
-        else if (it.id.includes('khi_lo')) slotItems.luyen_bao.push(it);
+        const dc = it.dung_cu;
+        if (dc && slotItems[dc]) {
+          slotItems[dc].push(it);
+        } else if (it.id.includes('dan_lo') || it.id.includes('dan_dinh')) {
+          slotItems.luyen_dan.push(it);
+        } else if (it.id.includes('phu_but')) {
+          slotItems.che_phu.push(it);
+        } else if (it.id.includes('khi_lo')) {
+          slotItems.luyen_bao.push(it);
+        } else if (it.id.includes('tran_but')) {
+          slotItems.tran_phap.push(it);
+        }
       } else if (it.cat === 'phuong_tien') slotItems.di_lai.push(it);
     }
   });
@@ -771,7 +900,7 @@ export function autoOptimizeFromBag(): boolean {
   persistGameSave(nextRun);
 
   const ev = evaluatePlacedShards(layout, placed);
-  notify(`⚡ Bố trí ${ev.thong}/${ev.total} mảnh thông mạch (${ev.green} viền tương sinh, ${ev.red} viền khắc) & trang bị 6 món đồ từ túi!`);
+  notify(`⚡ Bố trí ${ev.thong}/${ev.total} mảnh thông mạch (${ev.green} viền tương sinh, ${ev.red} viền khắc) & trang bị 7 món đồ từ túi!`);
   return true;
 }
 
@@ -804,7 +933,7 @@ export function applyElementalBuild(buildKey: string): boolean {
     tuiDo[id] = Math.max(tuiDo[id] || 0, 1);
   });
 
-  // 2. Inject 6 divine gear into bag and equip
+  // 2. Inject 7 divine gear into bag and equip
   const currentTrangBi = copyObj(nv.trangBi || {});
   for (const [slot, id] of Object.entries(TOP_EQUIPMENT)) {
     tuiDo[id] = Math.max(tuiDo[id] || 0, 1);
@@ -842,6 +971,11 @@ export function applyElementalBuild(buildKey: string): boolean {
     y: p.y,
     xoay: p.xoay
   }));
+  const existingLinhNgo: string[] = Array.isArray(oldKm.daLinhNgo) ? [...oldKm.daLinhNgo] : [];
+  candidateItems.forEach(it => {
+    if (!existingLinhNgo.includes(it.id)) existingLinhNgo.push(it.id);
+  });
+  oldKm.daLinhNgo = existingLinhNgo;
   oldKm.mau = mau;
   oldKm.trangThai = trangThai;
   oldKm.cho = { mo: 99, doiMau: 99 };

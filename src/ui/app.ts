@@ -26,10 +26,17 @@ import {
   upgradeAllFamiliars,
   addQuickFamiliar,
   removeFamiliar,
-  addFamiliarFoodPack
+  addFamiliarFoodPack,
+  clearBottleneckAndWounds,
+  maxAllIntents,
+  forgeOrUpgradeNatal,
+  unlockAllPersonalTitles,
+  expandFamiliarBagAndRituals,
+  completeAllEggRituals,
+  addTranVanAndEggsPack
 } from '../core/mutator';
 import { searchItems, getAllAvailableItems, filterItems, CATEGORY_NAMES, getItemInfo, ItemInfo } from '../data/items';
-import { QUALITY_COLORS, THE_CHAT_DB, PRESET_ITEMS, FAMILIAR_PRESETS } from '../data/presets';
+import { QUALITY_COLORS, THE_CHAT_DB, PRESET_ITEMS, FAMILIAR_PRESETS, ALL_TOP_SKILLS, NATAL_RUNES_LIST, PERSONAL_TITLES_LIST } from '../data/presets';
 import { autoOptimizeFromBag, applyElementalBuild, ELEMENT_BUILDS } from '../modules/optimizer';
 import { getAllRecipes, giveIngredientsForRecipe, giveCraftedProduct, RecipeInfo } from '../data/recipes';
 import { 
@@ -53,7 +60,7 @@ export function initUI(): void {
   const fab = document.createElement('div');
   fab.id = 'vktt-fab';
   fab.innerHTML = '☯';
-  fab.title = 'Vạn Kiếp Tu Tiên MOD v3.0';
+  fab.title = 'Vạn Kiếp Tu Tiên MOD v4.0';
   document.body.appendChild(fab);
 
   // 3. Inject Backdrop
@@ -71,7 +78,7 @@ export function initUI(): void {
     <div class="vktt-header">
       <div class="vktt-title-wrap">
         <span class="vktt-title">☯ VẠN KIẾP TU TIÊN</span>
-        <span class="vktt-badge">v3.5 PHIÊN BẢN MỚI</span>
+        <span class="vktt-badge">v4.0 BẢN MỚI</span>
       </div>
       <button class="vktt-close-btn" id="vktt-btn-close">✕</button>
     </div>
@@ -220,18 +227,18 @@ function getTabNhanVatHtml(): string {
     <div class="vktt-stat-overview">
       <div>💎 Linh Thạch: <b>${(nv.linhThach || 0).toLocaleString()}</b></div>
       <div>✨ Tu Vi: <b>${Math.floor(nv.tuVi || 0).toLocaleString()}</b></div>
-      <div>⚡ Cảnh Giới: <b style="color:#e5b869;">${realmStr}</b></div>
+      <div>⚡ Cảnh Giới: <b style="color:var(--vktt-vang-kim-nhat);">${realmStr}</b></div>
       <div>⏳ Tuổi: <b>${Math.floor(nv.tuoi || 18)}</b></div>
       <div>📜 Cống Hiến: <b>${(nv.congHien || 0).toLocaleString()}</b></div>
-      <div>🏛️ Công Tích: <b style="color:#38bdf8;">${congTichVal.toLocaleString()}</b></div>
-      <div style="grid-column: span 2;">🧬 Thể Chất: <b style="color:#e5b869;">${tcName}</b></div>
-      <div style="grid-column: span 2;">🌱 Linh Căn: <b style="color:#38bdf8;">${lcPham} (${lcHe})</b></div>
+      <div>🏛️ Công Tích: <b style="color:var(--vktt-ngoc-luc-nhat);">${congTichVal.toLocaleString()}</b></div>
+      <div style="grid-column: span 2;">🧬 Thể Chất: <b style="color:var(--vktt-vang-kim-nhat);">${tcName}</b></div>
+      <div style="grid-column: span 2;">🌱 Linh Căn: <b style="color:var(--vktt-ngoc-luc-nhat);">${lcPham} (${lcHe})</b></div>
     </div>
 
     <!-- NÚT BUFF NHANH TOÀN DIỆN -->
     <div style="display:flex;gap:6px;margin-bottom:8px;">
-      <button id="vktt-btn-all-in-one" class="vktt-btn" style="flex:1;">🚀 Siêu Buff Toàn Diện 1-Click</button>
-      <button id="vktt-btn-clear-binh-canh" class="vktt-btn vktt-btn-cyan">💊 Xóa Bình Cảnh</button>
+      <button id="vktt-btn-all-in-one" class="vktt-btn vktt-btn-gold" style="flex:1;">🚀 Siêu Buff Toàn Diện 1-Click</button>
+      <button id="vktt-btn-clear-binh-canh" class="vktt-btn vktt-btn-jade">🩺 Phá Chướng & Chữa Thương</button>
     </div>
 
     <!-- KHỐI 1: TÀI NGUYÊN & MÔN PHÁI -->
@@ -308,25 +315,36 @@ function getTabNhanVatHtml(): string {
           <option value="1" ${nv.tieuCanhGioi === 1 ? 'selected' : ''}>1 - Trung kỳ</option>
           <option value="0" ${nv.tieuCanhGioi === 0 ? 'selected' : ''}>0 - Sơ kỳ</option>
         </select>
-        <button id="vktt-btn-cg" class="vktt-btn vktt-btn-cyan vktt-btn-sm">Đột Phá</button>
+        <button id="vktt-btn-cg" class="vktt-btn vktt-btn-jade vktt-btn-sm">Đột Phá</button>
       </div>
       <div class="vktt-row">
         <span class="vktt-lbl">Kim Đan / Ý:</span>
         <select id="vktt-sel-kimdan" class="vktt-select" style="flex:1;">
-          <option value="1" ${nv.kimDan === 1 ? 'selected' : ''}>Kim Đan Nhất Phẩm</option>
-          <option value="2" ${nv.kimDan === 2 ? 'selected' : ''}>Nhị Phẩm</option>
-          <option value="3" ${nv.kimDan === 3 ? 'selected' : ''}>Tam Phẩm</option>
-          <option value="4" ${nv.kimDan === 4 ? 'selected' : ''}>Tứ Phẩm</option>
-          <option value="5" ${nv.kimDan === 5 ? 'selected' : ''}>Ngũ Phẩm</option>
+          <option value="1" ${nv.kimDan === 1 ? 'selected' : ''}>Nhất Phẩm (Hoàn Mỹ)</option>
+          <option value="2" ${nv.kimDan === 2 ? 'selected' : ''}>Nhị Phẩm (Thượng)</option>
+          <option value="3" ${nv.kimDan === 3 ? 'selected' : ''}>Tam Phẩm (Thượng)</option>
+          <option value="4" ${nv.kimDan === 4 ? 'selected' : ''}>Tứ Phẩm (Trung)</option>
+          <option value="5" ${nv.kimDan === 5 ? 'selected' : ''}>Ngũ Phẩm (Trung)</option>
+          <option value="6" ${nv.kimDan === 6 ? 'selected' : ''}>Lục Phẩm (Trung)</option>
+          <option value="7" ${nv.kimDan === 7 ? 'selected' : ''}>Thất Phẩm (Hạ)</option>
+          <option value="8" ${nv.kimDan === 8 ? 'selected' : ''}>Bát Phẩm (Hạ)</option>
+          <option value="9" ${nv.kimDan === 9 ? 'selected' : ''}>Cửu Phẩm (Hạ)</option>
         </select>
         <select id="vktt-sel-ycanh" class="vktt-select" style="flex:1;">
-          <option value="Kiếm ý" ${nv.yCanh === 'Kiếm ý' ? 'selected' : ''}>Kiếm ý</option>
-          <option value="Lôi ý" ${nv.yCanh === 'Lôi ý' ? 'selected' : ''}>Lôi ý</option>
-          <option value="Băng ý" ${nv.yCanh === 'Băng ý' ? 'selected' : ''}>Băng ý</option>
-          <option value="Phong ý" ${nv.yCanh === 'Phong ý' ? 'selected' : ''}>Phong ý</option>
-          <option value="Từ bi" ${nv.yCanh === 'Từ bi' ? 'selected' : ''}>Từ bi</option>
-          <option value="Hư vô ý" ${nv.yCanh === 'Hư vô ý' ? 'selected' : ''}>Hư vô ý</option>
-          <option value="Hỏa ý" ${nv.yCanh === 'Hỏa ý' ? 'selected' : ''}>Hỏa ý</option>
+          <option value="kiem" ${(nv.mainIntent || nv.yCanh) === 'kiem' ? 'selected' : ''}>Kiếm Ý</option>
+          <option value="ngu_hanh" ${(nv.mainIntent || nv.yCanh) === 'ngu_hanh' ? 'selected' : ''}>Ngũ Hành Ý</option>
+          <option value="sat" ${(nv.mainIntent || nv.yCanh) === 'sat' ? 'selected' : ''}>Sát Ý</option>
+          <option value="tu_bi" ${(nv.mainIntent || nv.yCanh) === 'tu_bi' ? 'selected' : ''}>Từ Bi Ý</option>
+          <option value="loi" ${(nv.mainIntent || nv.yCanh) === 'loi' ? 'selected' : ''}>Lôi Ý</option>
+          <option value="bang" ${(nv.mainIntent || nv.yCanh) === 'bang' ? 'selected' : ''}>Băng Ý</option>
+          <option value="phong" ${(nv.mainIntent || nv.yCanh) === 'phong' ? 'selected' : ''}>Phong Ý</option>
+          <option value="am" ${(nv.mainIntent || nv.yCanh) === 'am' ? 'selected' : ''}>Ám Ý</option>
+          <option value="vo_sac" ${(nv.mainIntent || nv.yCanh) === 'vo_sac' ? 'selected' : ''}>Hư Vô Ý</option>
+          <option value="kim" ${(nv.mainIntent || nv.yCanh) === 'kim' ? 'selected' : ''}>Kim Ý</option>
+          <option value="moc" ${(nv.mainIntent || nv.yCanh) === 'moc' ? 'selected' : ''}>Mộc Ý</option>
+          <option value="thuy" ${(nv.mainIntent || nv.yCanh) === 'thuy' ? 'selected' : ''}>Thủy Ý</option>
+          <option value="hoa" ${(nv.mainIntent || nv.yCanh) === 'hoa' ? 'selected' : ''}>Hỏa Ý</option>
+          <option value="tho" ${(nv.mainIntent || nv.yCanh) === 'tho' ? 'selected' : ''}>Thổ Ý</option>
         </select>
       </div>
       <div class="vktt-row">
@@ -335,15 +353,19 @@ function getTabNhanVatHtml(): string {
           <option value="kim" ${nv.diTuong === 'kim' ? 'selected' : ''}>Kiếm Anh (Kim)</option>
           <option value="loi" ${nv.diTuong === 'loi' ? 'selected' : ''}>Lôi Anh (Lôi)</option>
           <option value="bang" ${nv.diTuong === 'bang' ? 'selected' : ''}>Băng Anh (Băng)</option>
-          <option value="phong" ${nv.diTuong === 'phong' ? 'selected' : ''}>Phong Anh</option>
-          <option value="hoa" ${nv.diTuong === 'hoa' ? 'selected' : ''}>Xích Diễm Anh</option>
-          <option value="moc" ${nv.diTuong === 'moc' ? 'selected' : ''}>Thanh Liên Anh</option>
-          <option value="thuy" ${nv.diTuong === 'thuy' ? 'selected' : ''}>Huyền Thủy Anh</option>
-          <option value="tho" ${nv.diTuong === 'tho' ? 'selected' : ''}>Hậu Thổ Anh</option>
+          <option value="phong" ${nv.diTuong === 'phong' ? 'selected' : ''}>Phong Anh (Phong)</option>
+          <option value="am" ${nv.diTuong === 'am' ? 'selected' : ''}>Ám Anh (Ám)</option>
+          <option value="hoa" ${nv.diTuong === 'hoa' ? 'selected' : ''}>Xích Diễm Anh (Hỏa)</option>
+          <option value="moc" ${nv.diTuong === 'moc' ? 'selected' : ''}>Thanh Liên Anh (Mộc)</option>
+          <option value="thuy" ${nv.diTuong === 'thuy' ? 'selected' : ''}>Huyền Thủy Anh (Thủy)</option>
+          <option value="tho" ${nv.diTuong === 'tho' ? 'selected' : ''}>Hậu Thổ Anh (Thổ)</option>
         </select>
         <input type="number" id="vktt-inp-tuctue" class="vktt-inp" step="0.1" placeholder="${nv.tucTue || 1.0}" style="width:50px;flex:none;" />
         <button id="vktt-btn-extra-realm" class="vktt-btn vktt-btn-sm">Lưu</button>
       </div>
+      <button id="vktt-btn-max-intents" class="vktt-btn vktt-btn-gold vktt-btn-block" style="margin-top:6px;">
+        🌠 Ngộ Thông Thần Toàn Bộ 13 Hệ Ý Cảnh (2,000 điểm)
+      </button>
     </div>
 
     
@@ -368,25 +390,35 @@ function getTabNhanVatHtml(): string {
       </div>
     </div>
 
-    <!-- KHỐI 3: THỂ CHẤT (9 THỂ CHẤT CHUẨN) & LINH CĂN -->
+    <!-- KHỐI 3: 11 THỂ CHẤT, 16 HUYẾT MẠCH & LINH CĂN -->
     <div class="vktt-card">
-      <div class="vktt-card-hdr">🧬 3. Thể Chất Chuẩn Game & Linh Căn</div>
+      <div class="vktt-card-hdr">🧬 3. Thể Chất, Huyết Mạch (27) & Linh Căn</div>
       <div class="vktt-row">
         <select id="vktt-sel-tc" class="vktt-select" style="flex:1;">
-          <option value="the_chat.hoang_co" ${nv.theChat === 'the_chat.hoang_co' ? 'selected' : ''}>👑 Hoang Cổ Thánh Thể (121 ô)</option>
-          <option value="the_chat.cuu_am" ${nv.theChat === 'the_chat.cuu_am' ? 'selected' : ''}>❄️ Cửu Âm Tuyệt Mạch (Băng)</option>
-          <option value="the_chat.kiem_cot" ${nv.theChat === 'the_chat.kiem_cot' ? 'selected' : ''}>⚔️ Kiếm Cốt Thể (Kiếm +25%)</option>
-          <option value="the_chat.bach_thao" ${nv.theChat === 'the_chat.bach_thao' ? 'selected' : ''}>🌿 Bách Thảo Thể (Đan tu)</option>
-          <option value="the_chat.thiet_cot" ${nv.theChat === 'the_chat.thiet_cot' ? 'selected' : ''}>🛡️ Thiết Cốt Thể (Khí huyết)</option>
-          <option value="the_chat.am_hon" ${nv.theChat === 'the_chat.am_hon' ? 'selected' : ''}>👻 Âm Hồn Thể (+1 Slot Thi/Quỷ - Mới)</option>
-          <option value="the_chat.huyen_vu" ${nv.theChat === 'the_chat.huyen_vu' ? 'selected' : ''}>🐢 Huyền Vũ Thể (Kháng Phản Phệ 50% - Mới)</option>
-          <option value="the_chat.liet_duong" ${nv.theChat === 'the_chat.liet_duong' ? 'selected' : ''}>☀️ Liệt Dương Thể (Tu Luyện +25%, Hỏa +25% - Mới)</option>
-          <option value="the_chat.pham_the" ${nv.theChat === 'the_chat.pham_the' ? 'selected' : ''}>👤 Phàm Thể</option>
+          <optgroup label="🌟 11 Thể Chất Tiên Thiên">
+            <option value="the_chat.hoang_co" ${nv.theChat === 'the_chat.hoang_co' ? 'selected' : ''}>👑 Hoang Cổ Thánh Thể (121 ô)</option>
+            <option value="the_chat.cuu_am" ${nv.theChat === 'the_chat.cuu_am' ? 'selected' : ''}>❄️ Cửu Âm Tuyệt Mạch (Băng)</option>
+            <option value="the_chat.kiem_cot" ${nv.theChat === 'the_chat.kiem_cot' ? 'selected' : ''}>⚔️ Kiếm Cốt Thể (Kiếm +25%)</option>
+            <option value="the_chat.bach_thao" ${nv.theChat === 'the_chat.bach_thao' ? 'selected' : ''}>🌿 Bách Thảo Thể (Đan tu)</option>
+            <option value="the_chat.thiet_cot" ${nv.theChat === 'the_chat.thiet_cot' ? 'selected' : ''}>🛡️ Thiết Cốt Thể (Khí huyết)</option>
+            <option value="the_chat.am_hon" ${nv.theChat === 'the_chat.am_hon' ? 'selected' : ''}>👻 Âm Hồn Thể (+1 Slot Thi/Quỷ)</option>
+            <option value="the_chat.huyen_vu" ${nv.theChat === 'the_chat.huyen_vu' ? 'selected' : ''}>🐢 Huyền Vũ Thể (Kháng Phản Phệ 50%)</option>
+            <option value="the_chat.liet_duong" ${nv.theChat === 'the_chat.liet_duong' ? 'selected' : ''}>☀️ Liệt Dương Thể (Tu Luyện +25%)</option>
+            <option value="the_chat.van_doc" ${nv.theChat === 'the_chat.van_doc' ? 'selected' : ''}>☠️ Vạn Độc Chi Thể (Độc hệ - Mới)</option>
+            <option value="the_chat.cuu_u" ${nv.theChat === 'the_chat.cuu_u' ? 'selected' : ''}>🌑 Cửu U Thánh Thể (Ám hệ - Mới)</option>
+            <option value="the_chat.pham_the" ${nv.theChat === 'the_chat.pham_the' ? 'selected' : ''}>👤 Phàm Thể</option>
+          </optgroup>
+          <optgroup label="🩸 16 Huyết Mạch Yêu Tộc (Mới)">
+            ${Object.entries(THE_CHAT_DB)
+              .filter(([id]) => id.startsWith('the_chat.huyet_'))
+              .map(([id, info]) => `<option value="${id}" ${nv.theChat === id ? 'selected' : ''}>🩸 ${info.ten}</option>`)
+              .join('')}
+          </optgroup>
         </select>
-        <button id="vktt-btn-tc" class="vktt-btn vktt-btn-purple vktt-btn-sm">Gán Thể Chất</button>
+        <button id="vktt-btn-tc" class="vktt-btn vktt-btn-phu vktt-btn-sm">Gán Thể Chất</button>
       </div>
 
-      <div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(229,184,105,0.25);">
+      <div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(212,163,75,0.25);">
         <label class="vktt-label">Tích chọn Hệ Linh Căn:</label>
         <div class="vktt-linhcan-grid">
           <label class="vktt-chk-label"><input type="checkbox" name="vktt-lc-he" value="kim" ${nv.linhCan?.he?.includes('kim') ? 'checked' : ''}> ⚔️Kim</label>
@@ -394,30 +426,32 @@ function getTabNhanVatHtml(): string {
           <label class="vktt-chk-label"><input type="checkbox" name="vktt-lc-he" value="thuy" ${nv.linhCan?.he?.includes('thuy') ? 'checked' : ''}> 💧Thủy</label>
           <label class="vktt-chk-label"><input type="checkbox" name="vktt-lc-he" value="hoa" ${nv.linhCan?.he?.includes('hoa') ? 'checked' : ''}> 🔥Hỏa</label>
           <label class="vktt-chk-label"><input type="checkbox" name="vktt-lc-he" value="tho" ${nv.linhCan?.he?.includes('tho') ? 'checked' : ''}> ⛰️Thổ</label>
-          <label class="vktt-chk-label" style="color:#70dbff;"><input type="checkbox" name="vktt-lc-he" value="bang" ${nv.linhCan?.he?.includes('bang') ? 'checked' : ''}> ❄️Băng</label>
-          <label class="vktt-chk-label" style="color:#aaffaa;"><input type="checkbox" name="vktt-lc-he" value="phong" ${nv.linhCan?.he?.includes('phong') ? 'checked' : ''}> 🌪️Phong</label>
-          <label class="vktt-chk-label" style="color:#ffff70;"><input type="checkbox" name="vktt-lc-he" value="loi" ${nv.linhCan?.he?.includes('loi') ? 'checked' : ''}> ⚡Lôi</label>
+          <label class="vktt-chk-label" style="color:#9ad9ea;"><input type="checkbox" name="vktt-lc-he" value="bang" ${nv.linhCan?.he?.includes('bang') ? 'checked' : ''}> ❄️Băng</label>
+          <label class="vktt-chk-label" style="color:#a7dfc9;"><input type="checkbox" name="vktt-lc-he" value="phong" ${nv.linhCan?.he?.includes('phong') ? 'checked' : ''}> 🌪️Phong</label>
+          <label class="vktt-chk-label" style="color:var(--vktt-vang-kim-nhat);"><input type="checkbox" name="vktt-lc-he" value="loi" ${nv.linhCan?.he?.includes('loi') ? 'checked' : ''}> ⚡Lôi</label>
+          <label class="vktt-chk-label" style="color:#c4b5fd;"><input type="checkbox" name="vktt-lc-he" value="am" ${nv.linhCan?.he?.includes('am') ? 'checked' : ''}> 🌑Ám</label>
         </div>
         <div style="display:flex;gap:6px;margin-top:6px;">
-          <button id="vktt-btn-gan-lc" class="vktt-btn vktt-btn-green vktt-btn-sm" style="flex:1;">🌱 Gán Linh Căn Đã Tích</button>
+          <button id="vktt-btn-gan-lc" class="vktt-btn vktt-btn-jade vktt-btn-sm" style="flex:1;">🌱 Gán Linh Căn Đã Tích</button>
           <button id="vktt-btn-go-lc" class="vktt-btn vktt-btn-ghost vktt-btn-sm">Gỡ (Vô)</button>
         </div>
 
         <!-- MẪU LINH CĂN CÓ SẴN (PRESETS) -->
-        <div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(229,184,105,0.25);">
+        <div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(212,163,75,0.25);">
           <label class="vktt-label">📋 Mẫu Linh Căn Có Sẵn (Song Linh, Biến Dị, Ngũ Hành...):</label>
           <div class="vktt-row">
             <select id="vktt-sel-lc-preset" class="vktt-select" style="flex:1;">
               <option value="">-- Chọn Mẫu Linh Căn --</option>
               <optgroup label="🌟 Toàn Hệ & Ngũ Hành">
-                <option value="bat_hoang">🌟 Bát Hoang Tiên Căn (Toàn Bộ 8 Hệ)</option>
+                <option value="bat_hoang">🌟 Cửu Hoang Tiên Căn (Toàn Bộ 9 Hệ)</option>
                 <option value="ngu_hanh">☯️ Ngũ Hành Linh Căn (Kim Mộc Thủy Hỏa Thổ)</option>
               </optgroup>
               <optgroup label="⚡ Biến Dị Linh Căn">
+                <option value="am">🌑 Thiên Ám Linh Căn (Mới)</option>
                 <option value="loi">⚡ Thiên Lôi Linh Căn</option>
                 <option value="bang">❄️ Thiên Băng Linh Căn</option>
                 <option value="phong">🌪️ Thiên Phong Linh Căn</option>
-                <option value="tam_di">⚡❄️🌪️ Tam Dị Linh Căn (Lôi + Băng + Phong)</option>
+                <option value="tu_di">⚡❄️🌪️🌑 Tứ Dị Linh Căn (Lôi+Băng+Phong+Ám)</option>
               </optgroup>
               <optgroup label="👑 Thiên Linh Căn (Thuần Hệ)">
                 <option value="kim">⚔️ Thiên Kim Linh Căn</option>
@@ -434,10 +468,24 @@ function getTabNhanVatHtml(): string {
                 <option value="tho_kim">⛰️⚔️ Thổ Kim Song Linh (Thổ sinh Kim)</option>
               </optgroup>
             </select>
-            <button id="vktt-btn-apply-lc-preset" class="vktt-btn vktt-btn-cyan vktt-btn-sm">Gán Mẫu</button>
+            <button id="vktt-btn-apply-lc-preset" class="vktt-btn vktt-btn-jade vktt-btn-sm">Gán Mẫu</button>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- KHỐI 3B: BẢN MỆNH PHÁP BẢO & VĂN TỰ -->
+    <div class="vktt-card">
+      <div class="vktt-card-hdr">
+        <span>⚔️ Bản Mệnh Pháp Bảo & Văn Tự</span>
+        <span class="vktt-badge">${nv.natal ? `Phẩm ${nv.natal.grade} · ${Object.keys(nv.natalRunes || {}).length}/${NATAL_RUNES_LIST.length} Văn` : 'Chưa Rèn'}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--vktt-chu-nhat);margin-bottom:8px;">
+        ${nv.natal ? `Bản mệnh hiện tại: <b style="color:var(--vktt-vang-kim-nhat);">${PRESET_ITEMS[nv.natal.item]?.name || nv.natal.item}</b> · Linh Khí ${nv.natal.exp || 0}` : 'Chưa kết tinh Bản Mệnh Pháp Bảo (vốn cần Kết Đan/Nguyên Anh).'}
+      </div>
+      <button id="vktt-btn-natal-max" class="vktt-btn vktt-btn-gold vktt-btn-block">
+        ⚔️ Rèn / Thăng Hoa Bản Mệnh + Mở ${NATAL_RUNES_LIST.length} Đạo Văn (Bậc 5 Biến Dị)
+      </button>
     </div>
 
     <!-- KHỐI 4: THẤT ĐẠI CHỈ SỐ TU CHÂN (TÍCH CHỌN THUỘC TÍNH) -->
@@ -484,8 +532,8 @@ function getTabNhanVatHtml(): string {
       </div>
 
       <div style="display:flex;gap:6px;margin-top:8px;">
-        <button id="vktt-btn-stat-200" class="vktt-btn vktt-btn-cyan vktt-btn-sm" style="flex:1;">⚡ Đã Tích = 200</button>
-        <button id="vktt-btn-stat-600" class="vktt-btn vktt-btn-sm" style="flex:1;">🔥 Đã Tích = 600</button>
+        <button id="vktt-btn-stat-200" class="vktt-btn vktt-btn-phu vktt-btn-sm" style="flex:1;">⚡ Đã Tích = 200</button>
+        <button id="vktt-btn-stat-600" class="vktt-btn vktt-btn-gold vktt-btn-sm" style="flex:1;">🔥 Đã Tích = 600</button>
       </div>
       <button id="vktt-btn-clear-tam-ma" class="vktt-btn vktt-btn-ghost vktt-btn-block" style="margin-top:5px;height:30px;font-size:11px;">
         🧹 Xóa Sạch Tâm Ma (= 0)
@@ -494,7 +542,7 @@ function getTabNhanVatHtml(): string {
 
     <!-- KHỐI 5: LUÂN HỒI, LÃO ĐÒ & THÀNH TỰU -->
     <div class="vktt-card">
-      <div class="vktt-card-hdr">🌌 5. Điểm Luân Hồi, Lão Đò & Thành Tựu</div>
+      <div class="vktt-card-hdr">🌌 5. Điểm Luân Hồi, Lão Đò, Thành Tựu & Danh Hiệu</div>
       <div class="vktt-row">
         <span class="vktt-lbl">Điểm Luân Hồi:</span>
         <input type="number" id="vktt-inp-dlh" class="vktt-inp" placeholder="${meta.diemLuanHoi || 999999}" />
@@ -505,8 +553,11 @@ function getTabNhanVatHtml(): string {
         <input type="number" id="vktt-inp-kiep" class="vktt-inp" placeholder="${meta.kiep || 38}" />
         <button id="vktt-btn-kiep" class="vktt-btn vktt-btn-sm">Gán</button>
       </div>
-      <button id="vktt-btn-all-achieve" class="vktt-btn vktt-btn-purple vktt-btn-block" style="margin-top:6px;">
-        🌌 Max 999,999 Điểm + Mở Khóa 17 Lão Đò & 28 Thành Tựu
+      <button id="vktt-btn-all-achieve" class="vktt-btn vktt-btn-phu vktt-btn-block" style="margin-top:6px;">
+        🌌 Max 999,999 Điểm + Mở Khóa 30 Phẩm Mở Khóa & 37 Thành Tựu
+      </button>
+      <button id="vktt-btn-all-titles" class="vktt-btn vktt-btn-gold vktt-btn-block" style="margin-top:6px;">
+        🏅 Mở Khóa Toàn Bộ ${PERSONAL_TITLES_LIST.length} Danh Hiệu Cá Nhân
       </button>
     </div>
   `;
@@ -610,7 +661,7 @@ function bindTabNhanVatEvents(): void {
   if (btnExtraRealm) {
     btnExtraRealm.onclick = () => {
       const kd = parseInt((document.getElementById('vktt-sel-kimdan') as HTMLSelectElement)?.value || '1', 10);
-      const yc = (document.getElementById('vktt-sel-ycanh') as HTMLSelectElement)?.value || 'Kiếm ý';
+      const yc = (document.getElementById('vktt-sel-ycanh') as HTMLSelectElement)?.value || 'kiem';
       const dt = (document.getElementById('vktt-sel-dituong') as HTMLSelectElement)?.value || 'kim';
       const tt = parseFloat((document.getElementById('vktt-inp-tuctue') as HTMLInputElement)?.value || '1.0');
       setExtraRealm(kd, yc, dt, tt);
@@ -618,11 +669,27 @@ function bindTabNhanVatEvents(): void {
     };
   }
 
+  const btnMaxIntents = document.getElementById('vktt-btn-max-intents');
+  if (btnMaxIntents) {
+    btnMaxIntents.onclick = () => {
+      const yc = (document.getElementById('vktt-sel-ycanh') as HTMLSelectElement)?.value || 'ngu_hanh';
+      maxAllIntents(yc);
+      renderTabContent('tab-nhan-vat');
+    };
+  }
+
   const btnClearBinhCanh = document.getElementById('vktt-btn-clear-binh-canh');
   if (btnClearBinhCanh) {
     btnClearBinhCanh.onclick = () => {
-      updateNhanVat({ binhCanh: 0, thuongThe: 0 });
-      notify('💊 Đã xóa sạch Bình Cảnh & Thương Thế!');
+      clearBottleneckAndWounds();
+      renderTabContent('tab-nhan-vat');
+    };
+  }
+
+  const btnNatalMax = document.getElementById('vktt-btn-natal-max');
+  if (btnNatalMax) {
+    btnNatalMax.onclick = () => {
+      forgeOrUpgradeNatal();
       renderTabContent('tab-nhan-vat');
     };
   }
@@ -657,12 +724,13 @@ function bindTabNhanVatEvents(): void {
   }
 
   const LC_PRESETS: Record<string, { name: string; elements: string[] }> = {
-    bat_hoang: { name: 'Bát Hoang Tiên Căn (8 Hệ)', elements: ['kim', 'moc', 'thuy', 'hoa', 'tho', 'bang', 'phong', 'loi'] },
+    bat_hoang: { name: 'Cửu Hoang Tiên Căn (9 Hệ)', elements: ['kim', 'moc', 'thuy', 'hoa', 'tho', 'bang', 'phong', 'loi', 'am'] },
     ngu_hanh: { name: 'Ngũ Hành Linh Căn', elements: ['kim', 'moc', 'thuy', 'hoa', 'tho'] },
+    am: { name: 'Thiên Ám Linh Căn', elements: ['am'] },
     loi: { name: 'Thiên Lôi Linh Căn', elements: ['loi'] },
     bang: { name: 'Thiên Băng Linh Căn', elements: ['bang'] },
     phong: { name: 'Thiên Phong Linh Căn', elements: ['phong'] },
-    tam_di: { name: 'Tam Dị Linh Căn', elements: ['loi', 'bang', 'phong'] },
+    tu_di: { name: 'Tứ Dị Linh Căn (Lôi+Băng+Phong+Ám)', elements: ['loi', 'bang', 'phong', 'am'] },
     kim: { name: 'Thiên Kim Linh Căn', elements: ['kim'] },
     moc: { name: 'Thiên Mộc Linh Căn', elements: ['moc'] },
     thuy: { name: 'Thiên Thủy Linh Căn', elements: ['thuy'] },
@@ -773,6 +841,14 @@ function bindTabNhanVatEvents(): void {
     };
   }
 
+  const btnAllTitles = document.getElementById('vktt-btn-all-titles');
+  if (btnAllTitles) {
+    btnAllTitles.onclick = () => {
+      unlockAllPersonalTitles();
+      renderTabContent('tab-nhan-vat');
+    };
+  }
+
   // 6. Siêu Buff Toàn Diện
   const btnAllInOne = document.getElementById('vktt-btn-all-in-one');
   if (btnAllInOne) {
@@ -798,8 +874,13 @@ function bindTabNhanVatEvents(): void {
       unlockAllProfessions();
       unlockAllRecipes();
       unlockAllSkills();
+      clearBottleneckAndWounds();
+      maxAllIntents('ngu_hanh');
+      forgeOrUpgradeNatal();
+      expandFamiliarBagAndRituals();
       unlockAllAchievementsAndFerrymen();
-      notify('🚀 SIÊU BUFF TOÀN DIỆN THÀNH CÔNG! Đầy đủ linh thạch, tu vi, chỉ số 600, nghề, đan phương, kinh mạch & thành tựu!');
+      unlockAllPersonalTitles();
+      notify('🚀 SIÊU BUFF TOÀN DIỆN v4.0 THÀNH CÔNG! Đầy đủ tu vi, 600 chỉ số, 13 Ý Cảnh, Bản Mệnh, 4 Nghề, 349 Công Thức, 536 Công Pháp, Kinh Mạch, Thành Tựu & Danh Hiệu!');
       renderTabContent('tab-nhan-vat');
     };
   }
@@ -811,6 +892,9 @@ function getTabNguLinhHtml(): string {
   const state = getGameState();
   const nv = state?.run?.nhanVat || {};
   const familiars: any[] = nv.familiars || [];
+  const rituals: any[] = nv.rituals || [];
+  const famBagCap = 25 + [0, 5, 10, 15].slice(0, nv.familiarBagLevel || 0).reduce((s, x) => s + x, 0);
+  const ritualCap = 3 + [0, 1, 2].slice(0, nv.ritualLevel || 0).reduce((s, x) => s + x, 0);
   const petSlot = nv.petSlot;
 
   const KIND_NAMES: Record<string, string> = {
@@ -841,9 +925,10 @@ function getTabNguLinhHtml(): string {
   return `
     <!-- KHỐI TỔNG QUAN NGỰ LINH -->
     <div class="vktt-stat-overview">
-      <div>🐾 Số lượng linh sủng: <b>${familiars.length}</b></div>
-      <div>⚔️ Trạng thái: <b style="color:#5ce3af;">${familiars.some(f => f.state === 'field') ? 'Đang Xuất Trận' : 'Trong Túi'}</b></div>
-      <div style="grid-column: span 2;">🌟 Linh thú bản mệnh: <b style="color:var(--vktt-vang-kim-nhat);">${familiars.find(f => f.id === petSlot)?.name || 'Chưa gán'}</b></div>
+      <div>🐾 Túi Ngự Thú: <b>${familiars.length}/${famBagCap}</b></div>
+      <div>🥚 Đàn Ấp Trứng: <b>${rituals.length}/${ritualCap}</b></div>
+      <div>⚔️ Xuất Trận: <b style="color:#a7dfc9;">${familiars.filter(f => f.state === 'field').length} con</b></div>
+      <div>🌟 Chủ Lực: <b style="color:var(--vktt-vang-kim-nhat);">${familiars.find(f => f.id === petSlot)?.name || 'Chưa gán'}</b></div>
     </div>
 
     <!-- CÁC THAO TÁC 1-CLICK -->
@@ -853,10 +938,17 @@ function getTabNguLinhHtml(): string {
         <button id="vktt-btn-heal-familiars" class="vktt-btn vktt-btn-jade">💖 Chữa Lành 100%</button>
         <button id="vktt-btn-bond-familiars" class="vktt-btn vktt-btn-gold">🌟 Max Thân Mật (100)</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
         <button id="vktt-btn-upgrade-familiars" class="vktt-btn vktt-btn-block">⚡ Lên Thần Huyết (Phẩm 5)</button>
         <button id="vktt-btn-feed-familiars" class="vktt-btn vktt-btn-phu">🍱 Túi Thức Ăn (x99)</button>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+        <button id="vktt-btn-expand-fambag" class="vktt-btn vktt-btn-jade">🎒 Túi 40 Ô & Đàn Ấp 5 Ô</button>
+        <button id="vktt-btn-hatch-eggs" class="vktt-btn vktt-btn-gold">🥚 Thu Hoạch Trứng (${rituals.length})</button>
+      </div>
+      <button id="vktt-btn-tranvan-eggs" class="vktt-btn vktt-btn-phu vktt-btn-block">
+        🔮 Nhận 27 Trận Văn Khôi Lỗi & 41 Trứng Thú / Cổ Trùng
+      </button>
     </div>
 
     <!-- KHỐI KHẾ ƯỚC NHANH LINH THÚ / MA THI / QUỶ HỒN -->
@@ -991,6 +1083,29 @@ function bindTabNguLinhEvents(): void {
     };
   }
 
+  const btnExpandFam = document.getElementById('vktt-btn-expand-fambag');
+  if (btnExpandFam) {
+    btnExpandFam.onclick = () => {
+      expandFamiliarBagAndRituals();
+      renderTabContent('tab-ngu-linh');
+    };
+  }
+
+  const btnHatchEggs = document.getElementById('vktt-btn-hatch-eggs');
+  if (btnHatchEggs) {
+    btnHatchEggs.onclick = () => {
+      completeAllEggRituals();
+      renderTabContent('tab-ngu-linh');
+    };
+  }
+
+  const btnTranVanEggs = document.getElementById('vktt-btn-tranvan-eggs');
+  if (btnTranVanEggs) {
+    btnTranVanEggs.onclick = () => {
+      addTranVanAndEggsPack();
+    };
+  }
+
   // Individual familiar actions
   document.querySelectorAll<HTMLButtonElement>('.vktt-act-fam-heal').forEach(btn => {
     btn.onclick = () => {
@@ -1083,14 +1198,14 @@ function renderCatalogCards(append: boolean = false): void {
   }
 
   if (items.length === 0 && !append) {
-    listEl.innerHTML = '<div style="padding:14px;text-align:center;color:#64748b;font-size:12px;">Không tìm thấy vật phẩm nào phù hợp.</div>';
+    listEl.innerHTML = '<div style="padding:14px;text-align:center;color:var(--vktt-chu-mo);font-size:12px;">Không tìm thấy vật phẩm nào phù hợp.</div>';
     if (moreBtn) moreBtn.style.display = 'none';
     return;
   }
 
   const fragment = document.createDocumentFragment();
   items.forEach(item => {
-    const color = QUALITY_COLORS[item.quality] || '#94a3b8';
+    const color = QUALITY_COLORS[item.quality] || '#9c927d';
     const catName = CATEGORY_NAMES[item.cat] || item.cat;
     const elStr = item.he && item.he.length ? `[${item.he.join('/')}]` : '';
 
@@ -1099,19 +1214,19 @@ function renderCatalogCards(append: boolean = false): void {
     card.innerHTML = `
       <div class="vktt-item-main">
         <div class="vktt-item-name" style="color:${color};">
-          <span class="vktt-quality-tag" style="background:${color};color:#000;">P.${item.quality}</span>
+          <span class="vktt-quality-tag" style="background:${color};color:#16120f;">P.${item.quality}</span>
           <span>${item.name}</span>
         </div>
         <div class="vktt-item-meta">
           <span>${catName}</span>
-          ${elStr ? `<span style="color:#38bdf8;">${elStr}</span>` : ''}
-          ${item.desc ? `<span style="color:#64748b;max-width:140px;overflow:hidden;text-overflow:ellipsis;" title="${item.desc}">${item.desc}</span>` : ''}
+          ${elStr ? `<span style="color:var(--vktt-ngoc-luc-nhat);">${elStr}</span>` : ''}
+          ${item.desc ? `<span style="color:var(--vktt-chu-mo);max-width:140px;overflow:hidden;text-overflow:ellipsis;" title="${item.desc}">${item.desc}</span>` : ''}
         </div>
       </div>
       <div class="vktt-item-actions">
         <button class="vktt-btn vktt-btn-sm vktt-btn-ghost vktt-btn-fast-add" data-id="${item.id}" data-count="1">+1</button>
-        <button class="vktt-btn vktt-btn-sm vktt-btn-cyan vktt-btn-fast-add" data-id="${item.id}" data-count="10">+10</button>
-        <button class="vktt-btn vktt-btn-sm vktt-btn-purple vktt-btn-fast-add" data-id="${item.id}" data-count="99">+99</button>
+        <button class="vktt-btn vktt-btn-sm vktt-btn-jade vktt-btn-fast-add" data-id="${item.id}" data-count="10">+10</button>
+        <button class="vktt-btn vktt-btn-sm vktt-btn-phu vktt-btn-fast-add" data-id="${item.id}" data-count="99">+99</button>
       </div>
     `;
 
@@ -1140,33 +1255,42 @@ function renderCatalogCards(append: boolean = false): void {
 }
 
 function getTabKhoDoHtml(): string {
+  const totalPresetItems = Object.keys(PRESET_ITEMS).length;
+  const catOptionsHtml = Object.entries(CATEGORY_NAMES)
+    .map(([k, label]) => `<option value="${k}">${label}</option>`)
+    .join('');
+
   return `
     <!-- KHỐI 1: BỐ TRÍ KINH MẠCH & TRANG BỊ TỐI ƯU -->
     <div class="vktt-card">
       <div class="vktt-card-hdr">⚡ Tự Động Bố Trí Kinh Mạch & Trang Bị</div>
-      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
-        Thuật toán kết nối mạch từ Đan Điền: 100% thông mạch (đường dẫn khí màu trắng, KHÔNG bị hatch chéo), tự động ghép cặp tương sinh (viền xanh lá buff cực đại), triệt tiêu 100% tương khắc (KHÔNG có viền đỏ) và tự động trang bị 6 món đồ tốt nhất.
+      <p style="font-size:11.5px;color:var(--vktt-chu-nhat);margin-bottom:8px;">
+        Thuật toán kết nối mạch từ Đan Điền: 100% thông mạch (KHÔNG bị hatch chéo), ghép cặp tương sinh, triệt tiêu 100% tương khắc và tự động trang bị 7 món đồ tốt nhất.
       </p>
-      <button id="vktt-btn-auto-opt-bag" class="vktt-btn vktt-btn-green vktt-btn-block" style="margin-bottom:8px;">
+      <button id="vktt-btn-auto-opt-bag" class="vktt-btn vktt-btn-jade vktt-btn-block" style="margin-bottom:8px;">
         ⚡ BỐ TRÍ MẢNH TỪ TÚI LÊN NGƯỜI TỐI ƯU NHẤT
       </button>
 
-      <div style="padding-top:6px;border-top:1px dashed rgba(229,184,105,0.25);">
-        <label class="vktt-label">🎯 Hoặc Tự Động Gán & Bố Trí Theo Hệ Tùy Chọn:</label>
+      <div style="padding-top:6px;border-top:1px dashed rgba(212,163,75,0.25);">
+        <label class="vktt-label">🎯 Hoặc Tự Động Gán & Bố Trí Theo Hệ Tùy Chọn (14 Build):</label>
         <div class="vktt-row">
           <select id="vktt-sel-opt-build" class="vktt-select" style="flex:1;">
-            <option value="toan_nang">🌟 Toàn Năng Thần Cấp (Top 10 Phẩm 8 Toàn Game)</option>
+            <option value="toan_nang">🌟 Toàn Năng Thần Cấp (Top Phẩm 8 + Ngũ Hành)</option>
             <option value="kim">⚔️ Kiếm Tông / Kim Tu (Full Kim/Lôi Phẩm 7-8)</option>
             <option value="hoa">🔥 Hỏa Tu / Viêm Đế (Full Hỏa Phẩm 7-8)</option>
             <option value="thuy">❄️ Thủy / Băng Tu (Full Thủy/Băng Phẩm 7-8)</option>
             <option value="moc">🌿 Mộc Tu / Trường Sinh (Full Mộc/Phong Phẩm 7-8)</option>
             <option value="tho">⛰️ Thổ Tu / Bất Diệt (Full Thổ Phẩm 7-8)</option>
-            <option value="loi_phong">⚡ Lôi / Phong Tu (Full Biến Dị Phẩm 7)</option>
+            <option value="loi_phong">⚡ Lôi / Phong Tu (Full Biến Dị Phẩm 7-8)</option>
+            <option value="am_tu">🌑 Cửu U / Ám Tu (Ám Linh Căn & Quỷ Đạo)</option>
+            <option value="doc_tu">☠️ Vạn Độc / Cổ Sư (Độc Đan & Cổ Trùng)</option>
+            <option value="nhac_tu">🎵 Cầm Tiêu / Nhạc Tu (Âm Luật & Phật Âm)</option>
+            <option value="tran_tu">🧭 Trận Sư / Bát Quái (Trận Bàn & Chiến Kỳ)</option>
             <option value="ma_dao">🩸 Huyết Ma / Ma Tu (Ma Đạo Tối Thượng)</option>
             <option value="ngu_linh">🐾 Ngự Linh / Vạn Thú (Thần Thú Triều Phụng)</option>
             <option value="luyen_thi">🧟 Thi Khôi / Quỷ Đạo (Luyện Thi & Câu Hồn)</option>
           </select>
-          <button id="vktt-btn-apply-opt-build" class="vktt-btn vktt-btn-cyan vktt-btn-sm">Gán Build</button>
+          <button id="vktt-btn-apply-opt-build" class="vktt-btn vktt-btn-jade vktt-btn-sm">Gán Build</button>
         </div>
       </div>
     </div>
@@ -1174,11 +1298,11 @@ function getTabKhoDoHtml(): string {
     <!-- KHỐI 2: GÓI CỰC PHẨM TOÀN NĂNG & THÊM NHANH -->
     <div class="vktt-card">
       <div class="vktt-card-hdr">🎁 Gói Cực Phẩm & Nhận Nhanh</div>
-      <button id="vktt-btn-godpack" class="vktt-btn vktt-btn-block" style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
-        👑 KÍCH HOẠT GÓI THẦN ĐẠO (Phẩm 8-9 + 99 Thần Đan)
+      <button id="vktt-btn-godpack" class="vktt-btn vktt-btn-gold vktt-btn-block">
+        👑 KÍCH HOẠT GÓI THẦN ĐẠO v4.0 (7 Trang Bị + Phẩm 7-8 + 99 Đan)
       </button>
       <div style="display:flex;gap:6px;margin-top:6px;">
-        <button id="vktt-btn-all-items" class="vktt-btn vktt-btn-cyan" style="flex:1;">🌟 Nhận 422+ Vật Phẩm</button>
+        <button id="vktt-btn-all-items" class="vktt-btn vktt-btn-jade" style="flex:1;">🌟 Nhận ${totalPresetItems.toLocaleString()} Vật Phẩm</button>
         <button id="vktt-btn-bag-99" class="vktt-btn vktt-btn-ghost" style="flex:1;">🔢 Mọi Đồ x99</button>
       </div>
     </div>
@@ -1187,26 +1311,12 @@ function getTabKhoDoHtml(): string {
     <div class="vktt-card">
       <div class="vktt-card-hdr">
         <span>📋 Danh Mục Toàn Bộ Vật Phẩm Game</span>
-        <span id="vktt-catalog-total-badge" style="font-size:10.5px;color:#e5b869;">(Đang tải...)</span>
+        <span id="vktt-catalog-total-badge" style="font-size:10.5px;color:var(--vktt-vang-kim-nhat);">(Đang tải...)</span>
       </div>
       <div class="vktt-filter-bar">
         <select id="vktt-cat-filter" class="vktt-select" style="flex:1;">
-          <option value="all">Tất Cả Loại</option>
-          <option value="cong_phap">Công Pháp</option>
-          <option value="dan_duoc">Đan Dược</option>
-          <option value="phap_khi">Pháp Khí</option>
-          <option value="linh_duoc">Linh Dược</option>
-          <option value="yeu_tai">Yêu Tài</option>
-          <option value="nguyen_lieu">Nguyên Liệu / Quặng</option>
-          <option value="phu_luc">Phù Lục</option>
-          <option value="di_hoa">Dị Hỏa</option>
-          <option value="dung_cu">Dụng Cụ Luyện Chế</option>
-          <option value="phuong_tien">Phương Tiện</option>
-          <option value="tru_vat">Trữ Vật</option>
-          <option value="don_phuong">Đơn Phương / Đồ Phổ</option>
-          <option value="di_bao">Dị Bảo</option>
-          <option value="lenh_bai">Lệnh Bài</option>
-          <option value="dac_san">Đặc Sản</option>
+          <option value="all">Tất Cả Loại (${Object.keys(CATEGORY_NAMES).length})</option>
+          ${catOptionsHtml}
         </select>
         <select id="vktt-quality-filter" class="vktt-select" style="width:110px;flex:none;">
           <option value="0">Tất Cả Phẩm</option>
@@ -1237,7 +1347,7 @@ function getTabKhoDoHtml(): string {
       <div class="vktt-row">
         <input type="text" id="vktt-custom-item-id" class="vktt-inp" placeholder="item.xxxx..." style="flex:1;" />
         <input type="number" id="vktt-custom-item-count" class="vktt-inp" value="10" style="width:65px;flex:none;" />
-        <button id="vktt-btn-add-custom-item" class="vktt-btn vktt-btn-sm vktt-btn-cyan">Thêm</button>
+        <button id="vktt-btn-add-custom-item" class="vktt-btn vktt-btn-sm vktt-btn-jade">Thêm</button>
       </div>
     </div>
   `;
@@ -1271,16 +1381,25 @@ function bindTabKhoDoEvents(): void {
       if (!state?.run?.nhanVat) return notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
       const nhanVat = copyObj(state.run.nhanVat);
       const tuiDo = copyObj(nhanVat.tuiDo || {});
+      let countTotal = 0;
 
       for (const id in PRESET_ITEMS) {
         const info = PRESET_ITEMS[id];
-        const q = (info.cat === 'Đan Dược' || info.cat === 'Linh Dược' || info.cat === 'Phù Lục' || info.cat === 'Khoáng Thạch & Yêu Đan') ? 50 : 1;
+        const isStackable =
+          info.cat === 'dan_duoc' ||
+          info.cat === 'linh_duoc' ||
+          info.cat === 'phu_luc' ||
+          info.cat === 'yeu_tai' ||
+          info.cat === 'nguyen_lieu';
+        const q = isStackable ? 50 : 1;
         tuiDo[id] = Math.max(tuiDo[id] || 0, q);
+        countTotal++;
       }
       nhanVat.tuiDo = tuiDo;
-      nhanVat.oTuiThem = Math.max(nhanVat.oTuiThem || 0, 350);
+      nhanVat.oTuiThem = Math.max(nhanVat.oTuiThem || 0, countTotal + 200);
+      nhanVat.xepTui = Array.from(new Set([...(nhanVat.xepTui || []), ...Object.keys(tuiDo)]));
       updateNhanVat(nhanVat);
-      notify('🌟 Đã thêm trọn bộ 422+ vật phẩm vào túi đồ (+350 ô túi)!');
+      notify(`🌟 Đã thêm trọn bộ ${countTotal.toLocaleString()} vật phẩm vào túi đồ (+${nhanVat.oTuiThem} ô túi)!`);
     };
   }
 
@@ -1388,13 +1507,13 @@ function renderRecipeList(): void {
   }
 
   if (filtered.length === 0) {
-    container.innerHTML = '<div style="padding:14px;text-align:center;color:#64748b;font-size:12px;">Không tìm thấy công thức nào.</div>';
+    container.innerHTML = '<div style="padding:14px;text-align:center;color:var(--vktt-chu-mo);font-size:12px;">Không tìm thấy công thức nào.</div>';
     return;
   }
 
   container.innerHTML = filtered.map(recipe => {
     const outItem = getItemInfo(recipe.ra);
-    const color = QUALITY_COLORS[outItem.quality] || '#94a3b8';
+    const color = QUALITY_COLORS[outItem.quality] || '#9c927d';
 
     // Primary materials (chu)
     const chuTags = (recipe.chu || []).map(c => {
@@ -1411,7 +1530,7 @@ function renderRecipeList(): void {
       const typeStr = CATEGORY_NAMES[p.loai || ''] || p.loai || 'Vật phẩm';
       const elStr = p.he && p.he.length ? `[${p.he.join('/')}]` : '';
       const phamStr = p.pham ? `P.${p.pham}` : '';
-      return `<span class="vktt-ing-tag" style="border-color:#38bdf8;color:#7dd3fc;">
+      return `<span class="vktt-ing-tag" style="border-color:rgba(47,122,92,0.5);color:var(--vktt-ngoc-luc-nhat);">
         Phụ: ${typeStr} ${elStr} ${phamStr} x${p.so || 1}
       </span>`;
     }).join('');
@@ -1423,18 +1542,18 @@ function renderRecipeList(): void {
       <div class="vktt-recipe-card">
         <div class="vktt-recipe-hdr">
           <span style="color:${color};font-size:12.5px;">
-            <span class="vktt-quality-tag" style="background:${color};color:#000;">P.${outItem.quality}</span>
-            <b>${outItem.name}</b> <small style="color:#94a3b8;font-weight:400;">(${recipe.ten})</small>
+            <span class="vktt-quality-tag" style="background:${color};color:#16120f;">P.${outItem.quality}</span>
+            <b>${outItem.name}</b> <small style="color:var(--vktt-chu-mo);font-weight:400;">(${recipe.ten})</small>
           </span>
-          <span style="font-size:10.5px;color:#cbd5e1;">${[hoaStr, ltStr].filter(Boolean).join(' · ')}</span>
+          <span style="font-size:10.5px;color:var(--vktt-chu-nhat);">${[hoaStr, ltStr].filter(Boolean).join(' · ')}</span>
         </div>
-        ${recipe.mo_ta ? `<div style="font-size:10.5px;color:#94a3b8;font-style:italic;">${recipe.mo_ta}</div>` : ''}
+        ${recipe.mo_ta ? `<div style="font-size:10.5px;color:var(--vktt-chu-mo);font-style:italic;">${recipe.mo_ta}</div>` : ''}
         <div class="vktt-recipe-ing-list">
           ${chuTags}
           ${phuTags}
         </div>
         <div class="vktt-recipe-actions">
-          <button class="vktt-btn vktt-btn-sm vktt-btn-cyan vktt-btn-give-ing" data-recipe-id="${recipe.id}" style="flex:1;">
+          <button class="vktt-btn vktt-btn-sm vktt-btn-jade vktt-btn-give-ing" data-recipe-id="${recipe.id}" style="flex:1;">
             📦 Nhận Đủ Nguyên Liệu (x10)
           </button>
           <button class="vktt-btn vktt-btn-sm vktt-btn-ghost vktt-btn-craft-product" data-recipe-id="${recipe.id}" style="flex:1;">
@@ -1468,38 +1587,46 @@ function renderRecipeList(): void {
 }
 
 function getTabKinhMachHtml(): string {
+  const allRecipes = getAllRecipes();
+  const countByType = {
+    luyen_dan: allRecipes.filter(r => r.nghe === 'luyen_dan').length,
+    luyen_bao: allRecipes.filter(r => r.nghe === 'luyen_bao').length,
+    che_phu: allRecipes.filter(r => r.nghe === 'che_phu').length,
+    tran_phap: allRecipes.filter(r => r.nghe === 'tran_phap').length
+  };
+
   return `
     <!-- KHỐI 1: ĐÃ THÔNG KINH MẠCH & NGHỀ -->
     <div class="vktt-card">
       <div class="vktt-card-hdr">🌀 Đã Thông Kinh Mạch & Đột Phá Nghề</div>
       <div style="display:flex;gap:6px;margin-bottom:6px;">
-        <button id="vktt-btn-meridian" class="vktt-btn vktt-btn-block" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%);flex:1;">
+        <button id="vktt-btn-meridian" class="vktt-btn vktt-btn-jade" style="flex:1;">
           🌀 ĐÃ THÔNG KINH MẠCH (100% AN TOÀN)
         </button>
-        <button id="vktt-btn-km-auto-opt" class="vktt-btn vktt-btn-cyan" style="flex:1;">
+        <button id="vktt-btn-km-auto-opt" class="vktt-btn vktt-btn-gold" style="flex:1;">
           ⚡ BỐ TRÍ TÚI LÊN NGƯỜI
         </button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <button id="vktt-btn-all-profs" class="vktt-btn vktt-btn-ghost">⚒️ Tông Sư 3 Nghề</button>
-        <button id="vktt-btn-all-recipes" class="vktt-btn vktt-btn-ghost">🔥 Học 315 Đơn Phương & Trận Đồ</button>
+        <button id="vktt-btn-all-profs" class="vktt-btn vktt-btn-ghost">⚒️ Thánh Sư 4 Nghề</button>
+        <button id="vktt-btn-all-recipes" class="vktt-btn vktt-btn-ghost">🔥 Học ${allRecipes.length} Đơn Phương & Trận Đồ</button>
       </div>
-      <button id="vktt-btn-all-skills" class="vktt-btn vktt-btn-block" style="margin-top:6px;">
-        ⚡ Học Toàn Bộ 87 Kỹ Pháp & Công Pháp Cực Phẩm
+      <button id="vktt-btn-all-skills" class="vktt-btn vktt-btn-phu vktt-btn-block" style="margin-top:6px;">
+        ⚡ Học Toàn Bộ ${ALL_TOP_SKILLS.length} Kỹ Pháp & Công Pháp
       </button>
     </div>
 
-    <!-- KHỐI 2: SỔ TAY CHẾ TÁC (LUYỆN ĐAN, LUYỆN KHÍ, CHẾ PHÙ) -->
+    <!-- KHỐI 2: SỔ TAY CHẾ TÁC (LUYỆN ĐAN, LUYỆN KHÍ, CHẾ PHÙ, TRẬN PHÁP) -->
     <div class="vktt-card">
       <div class="vktt-card-hdr">
-        <span>📖 Sổ Tay Chế Tác (Luyện Đan, Luyện Khí, Chế Phù)</span>
+        <span>📖 Sổ Tay Chế Tác (${allRecipes.length} Công Thức)</span>
       </div>
-      <!-- 3 SUB-TABS -->
+      <!-- 4 SUB-TABS -->
       <div class="vktt-subtabs" id="vktt-craft-subtabs">
-        <button class="vktt-subtab-btn ${currentCraftType === 'luyen_dan' ? 'active' : ''}" data-craft="luyen_dan">🌿 Luyện Đan (73)</button>
-        <button class="vktt-subtab-btn ${currentCraftType === 'luyen_bao' ? 'active' : ''}" data-craft="luyen_bao">⚔️ Luyện Khí (118)</button>
-        <button class="vktt-subtab-btn ${currentCraftType === 'che_phu' ? 'active' : ''}" data-craft="che_phu">📜 Chế Phù (65)</button>
-        <button class="vktt-subtab-btn ${currentCraftType === 'tran_phap' ? 'active' : ''}" data-craft="tran_phap">🔯 Trận Pháp (59)</button>
+        <button class="vktt-subtab-btn ${currentCraftType === 'luyen_dan' ? 'active' : ''}" data-craft="luyen_dan">🌿 Luyện Đan (${countByType.luyen_dan})</button>
+        <button class="vktt-subtab-btn ${currentCraftType === 'luyen_bao' ? 'active' : ''}" data-craft="luyen_bao">⚔️ Luyện Khí (${countByType.luyen_bao})</button>
+        <button class="vktt-subtab-btn ${currentCraftType === 'che_phu' ? 'active' : ''}" data-craft="che_phu">📜 Chế Phù (${countByType.che_phu})</button>
+        <button class="vktt-subtab-btn ${currentCraftType === 'tran_phap' ? 'active' : ''}" data-craft="tran_phap">🔯 Trận Pháp (${countByType.tran_phap})</button>
       </div>
 
       <div style="margin-bottom:6px;">
@@ -1569,33 +1696,33 @@ function getTabTuDongHtml(): string {
   return `
     <div class="vktt-card">
       <div class="vktt-card-hdr">⚡ Tăng Tốc Độ Game (Speed Hack)</div>
-      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
+      <p style="font-size:11.5px;color:var(--vktt-chu-nhat);margin-bottom:8px;">
         Tua nhanh tốc độ di chuyển và vòng lặp thời gian trong game.
       </p>
       <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:5px;">
-        <button class="vktt-btn vktt-speed-btn ${speed === 1 ? 'vktt-btn-cyan' : 'vktt-btn-ghost'}" data-speed="1">1x</button>
-        <button class="vktt-btn vktt-speed-btn ${speed === 2 ? 'vktt-btn-cyan' : 'vktt-btn-ghost'}" data-speed="2">2x</button>
-        <button class="vktt-btn vktt-speed-btn ${speed === 3 ? 'vktt-btn-cyan' : 'vktt-btn-ghost'}" data-speed="3">3x</button>
-        <button class="vktt-btn vktt-speed-btn ${speed === 5 ? 'vktt-btn-cyan' : 'vktt-btn-ghost'}" data-speed="5">5x</button>
+        <button class="vktt-btn vktt-speed-btn ${speed === 1 ? 'vktt-btn-gold' : 'vktt-btn-ghost'}" data-speed="1">1x</button>
+        <button class="vktt-btn vktt-speed-btn ${speed === 2 ? 'vktt-btn-gold' : 'vktt-btn-ghost'}" data-speed="2">2x</button>
+        <button class="vktt-btn vktt-speed-btn ${speed === 3 ? 'vktt-btn-gold' : 'vktt-btn-ghost'}" data-speed="3">3x</button>
+        <button class="vktt-btn vktt-speed-btn ${speed === 5 ? 'vktt-btn-gold' : 'vktt-btn-ghost'}" data-speed="5">5x</button>
       </div>
     </div>
 
     <div class="vktt-card">
       <div class="vktt-card-hdr">🧘 Tự Động Tu Luyện</div>
-      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
+      <p style="font-size:11.5px;color:var(--vktt-chu-nhat);margin-bottom:8px;">
         Tự động tăng tu vi liên tục theo thời gian thực mà không cần người chơi phải canh bấm.
       </p>
-      <button id="vktt-btn-auto-cultivate" class="vktt-btn vktt-btn-block ${autoC ? 'vktt-btn-red' : 'vktt-btn-green'}">
+      <button id="vktt-btn-auto-cultivate" class="vktt-btn vktt-btn-block ${autoC ? 'vktt-btn-madao' : 'vktt-btn-jade'}">
         ${autoC ? '⏹️ DỪNG Tự Động Tu Luyện' : '▶️ BẮT ĐẦU Tự Động Tu Luyện'}
       </button>
     </div>
 
     <div class="vktt-card">
       <div class="vktt-card-hdr">💖 Tự Động Hồi Phục Sinh Lực & Chân Nguyên</div>
-      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
+      <p style="font-size:11.5px;color:var(--vktt-chu-nhat);margin-bottom:8px;">
         Khi Khí Huyết hoặc Chân Nguyên giảm dưới 60%, tự động hồi phục về mức tối đa ngay lập tức.
       </p>
-      <button id="vktt-btn-auto-recovery" class="vktt-btn vktt-btn-block ${autoR ? 'vktt-btn-red' : 'vktt-btn-green'}">
+      <button id="vktt-btn-auto-recovery" class="vktt-btn vktt-btn-block ${autoR ? 'vktt-btn-madao' : 'vktt-btn-jade'}">
         ${autoR ? '⏹️ DỪNG Tự Động Hồi Phục' : '▶️ BẮT ĐẦU Tự Động Hồi Phục'}
       </button>
     </div>
@@ -1634,21 +1761,21 @@ function getTabSaoLuuHtml(): string {
   return `
     <div class="vktt-card">
       <div class="vktt-card-hdr">💾 Xuất File Save</div>
-      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
-        Tải toàn bộ tiến trình tu tiên ra file JSON về máy điện thoại của bạn.
+      <p style="font-size:11.5px;color:var(--vktt-chu-nhat);margin-bottom:8px;">
+        Tải toàn bộ tiến trình tu tiên ra file JSON về máy của bạn.
       </p>
-      <button id="vktt-btn-export-save" class="vktt-btn vktt-btn-cyan vktt-btn-block">
+      <button id="vktt-btn-export-save" class="vktt-btn vktt-btn-jade vktt-btn-block">
         📥 Xuất Save JSON Về Máy
       </button>
     </div>
 
     <div class="vktt-card">
       <div class="vktt-card-hdr">📂 Nạp File Save</div>
-      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
+      <p style="font-size:11.5px;color:var(--vktt-chu-nhat);margin-bottom:8px;">
         Chọn file save JSON đã xuất từ trước để khôi phục tiến trình.
       </p>
       <input type="file" id="vktt-inp-save-file" accept=".json" style="display:none;" />
-      <button id="vktt-btn-import-file" class="vktt-btn vktt-btn-purple vktt-btn-block" style="margin-bottom:6px;">
+      <button id="vktt-btn-import-file" class="vktt-btn vktt-btn-phu vktt-btn-block" style="margin-bottom:6px;">
         📤 Chọn File Save JSON Để Nạp
       </button>
       <div class="vktt-field">
@@ -1661,11 +1788,11 @@ function getTabSaoLuuHtml(): string {
     </div>
 
     <div class="vktt-card">
-      <div class="vktt-card-hdr" style="color:#f87171;">⚠️ Tẩy Tủy & Khôi Phục Khẩn Cấp</div>
-      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
+      <div class="vktt-card-hdr" style="color:#ff8f8f;">⚠️ Tẩy Tủy & Khôi Phục Khẩn Cấp</div>
+      <p style="font-size:11.5px;color:var(--vktt-chu-nhat);margin-bottom:8px;">
         Xóa toàn bộ bộ nhớ đệm game để khắc phục màn hình crash/đơ.
       </p>
-      <button id="vktt-btn-clear-cache" class="vktt-btn vktt-btn-red vktt-btn-block">
+      <button id="vktt-btn-clear-cache" class="vktt-btn vktt-btn-madao vktt-btn-block">
         🌀 TẨY TỦY (XÓA CACHE & TẢI LẠI TRANG)
       </button>
     </div>

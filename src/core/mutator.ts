@@ -1,5 +1,5 @@
 import { gWin, copyObj, mergeObj, uniqueStrings, getGameState, setGameState, persistGameSave, persistGameMeta } from './bridge';
-import { PRESET_ITEMS, THE_CHAT_DB, ALL_TOP_SKILLS, ALL_RECIPES, MO_KHOA_DATA, ALL_THANH_TUU } from '../data/presets';
+import { PRESET_ITEMS, THE_CHAT_DB, ALL_TOP_SKILLS, ALL_RECIPES, MO_KHOA_DATA, ALL_THANH_TUU, NATAL_RUNES_LIST, PERSONAL_TITLES_LIST } from '../data/presets';
 import { getItemInfo } from '../data/items';
 
 let toastTimer: any = null;
@@ -171,27 +171,34 @@ export function applyGodPack(): void {
     if (Object.prototype.hasOwnProperty.call(PRESET_ITEMS, id)) {
       const info = PRESET_ITEMS[id];
       if (info.quality >= 7) {
-        const q = (info.cat === 'Đan Dược' || info.cat === 'Linh Dược' || info.cat === 'Khoáng Thạch & Yêu Đan') ? 99 : 1;
+        const isStackable =
+          info.cat === 'dan_duoc' ||
+          info.cat === 'linh_duoc' ||
+          info.cat === 'yeu_tai' ||
+          info.cat === 'nguyen_lieu' ||
+          info.cat === 'phu_luc';
+        const q = isStackable ? 99 : 1;
         tuiDo[id] = Math.max(tuiDo[id] || 0, q);
       }
     }
   }
 
   nhanVat.tuiDo = tuiDo;
-  nhanVat.oTuiThem = Math.max(nhanVat.oTuiThem || 0, 180);
+  nhanVat.oTuiThem = Math.max(nhanVat.oTuiThem || 0, 240);
   nhanVat.xepTui = buildSyncedXepTui(nhanVat.xepTui, tuiDo);
 
   nhanVat.trangBi = mergeObj(nhanVat.trangBi || {}, {
     tru_vat: 'item.can_khon_gioi',
     di_hoa: 'item.cuu_u_hoang_hoa',
-    di_lai: 'item.phu_dieu_si',
-    luyen_dan: 'item.dan_lo_tien',
+    di_lai: 'item.thai_hu_chu',
+    luyen_dan: 'item.hon_nguyen_dan_dinh',
     che_phu: 'item.phu_but_tien',
-    luyen_bao: 'item.khi_lo_tien'
+    luyen_bao: 'item.khi_lo_tien',
+    tran_phap: 'item.tran_but_tien'
   });
 
   updateNhanVat(nhanVat);
-  notify('👑 Đã kích hoạt GÓI THẦN ĐẠO v3.0 (Trang bị cực phẩm Phẩm 8-9 + 99 Thần Dược)!');
+  notify('👑 Đã kích hoạt GÓI THẦN ĐẠO v4.0 (7 Trang Bị Cực Phẩm + Toàn Bộ Phẩm 7-8 + 99 Thần Dược)!');
 }
 
 export function unlockAllProfessions(): void {
@@ -202,10 +209,11 @@ export function unlockAllProfessions(): void {
   const nghe = {
     luyen_dan: { bac: 4, kinhNghiem: 9999 },
     che_phu: { bac: 4, kinhNghiem: 9999 },
-    luyen_bao: { bac: 4, kinhNghiem: 9999 }
+    luyen_bao: { bac: 4, kinhNghiem: 9999 },
+    tran_phap: { bac: 4, kinhNghiem: 9999 }
   };
   updateNhanVat({ nghe });
-  notify('📜 Đã lên Tông Sư 3 Nghề (Luyện Đan, Chế Phù, Luyện Khí)!');
+  notify('📜 Đã lên Thánh Sư 4 Nghề (Luyện Đan, Chế Phù, Luyện Bảo, Trận Pháp)!');
 }
 
 export function unlockAllRecipes(): void {
@@ -310,17 +318,51 @@ export function setRealm(canhGioiIndex: number, tieuCanhGioiIndex: number = 3): 
   notify(`📈 Đã chuyển Cảnh Giới: ${REALM_NAMES[cg]} - ${SUB_REALM_NAMES[tcg]} (Xóa bình cảnh)!`);
 }
 
+export const INTENT_KEYS = [
+  'kim', 'moc', 'thuy', 'hoa', 'tho',
+  'loi', 'bang', 'phong', 'am', 'vo_sac',
+  'kiem', 'sat', 'tu_bi'
+] as const;
+
 export function setExtraRealm(kimDan: number, yCanh: string, diTuong: string, tucTue?: number): void {
+  const state = getGameState();
+  if (!state || !state.run || !state.run.nhanVat) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
+  const nv = copyObj(state.run.nhanVat);
+  const kdGrade = Math.max(1, Math.min(9, kimDan || 1));
+  const tierQuality = kdGrade === 1 ? 'hoan_my' : kdGrade <= 3 ? 'thuong' : kdGrade <= 6 ? 'trung' : 'ha';
+  const phamChat = mergeObj(nv.phamChat || {}, {
+    2: tierQuality,
+    3: tierQuality,
+    4: tierQuality,
+    5: tierQuality
+  });
+
+  const intentKey = yCanh || 'kiem';
+  const intentPoints = copyObj(nv.intentPoints || {});
+  if (intentKey === 'ngu_hanh') {
+    for (const el of ['kim', 'moc', 'thuy', 'hoa', 'tho']) {
+      intentPoints[el] = Math.max(intentPoints[el] || 0, 1500);
+    }
+  } else if ((INTENT_KEYS as readonly string[]).includes(intentKey)) {
+    intentPoints[intentKey] = Math.max(intentPoints[intentKey] || 0, 1500);
+  }
+
   const patch: any = {
-    kimDan: Math.max(1, Math.min(5, kimDan || 1)),
-    yCanh: yCanh || 'Kiếm ý',
+    kimDan: kdGrade,
+    phamChat,
+    yCanh: intentKey,
+    mainIntent: intentKey,
+    intentPoints,
     diTuong: diTuong || 'kim'
   };
   if (tucTue !== undefined && !isNaN(tucTue)) {
     patch.tucTue = tucTue;
   }
   updateNhanVat(patch);
-  notify(`✨ Đã lưu Kim Đan Phẩm ${patch.kimDan}, ${patch.yCanh}, Dị Tượng (${patch.diTuong})!`);
+  notify(`✨ Đã lưu Kim Đan Phẩm ${kdGrade} (${tierQuality}), Ý Cảnh (${intentKey}), Dị Tượng (${patch.diTuong})!`);
 }
 
 export function setPhysique(theChatKey: string): void {
@@ -405,11 +447,18 @@ export function setLinhCan(selectedHe: string[]): void {
 
   let isBienDi = false;
   for (const h of selectedHe) {
-    if (h === 'bang' || h === 'phong' || h === 'loi') isBienDi = true;
+    if (h === 'bang' || h === 'phong' || h === 'loi' || h === 'am') isBienDi = true;
   }
 
+  const fiveElements = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
+  const isNguHanh = selectedHe.length === 5 && fiveElements.every(el => selectedHe.includes(el));
+
   let pham = 'tap', tuLuyen = 1.0, dotPha = 0;
-  if (isBienDi) {
+  if (isNguHanh) {
+    pham = 'ngu_hanh';
+    tuLuyen = 1.35;
+    dotPha = 0.12;
+  } else if (isBienDi) {
     pham = 'bien_di';
     tuLuyen = 1.2;
     dotPha = 0.05;
@@ -740,18 +789,208 @@ export function removeFamiliar(famId: string): void {
 }
 
 export function addFamiliarFoodPack(): void {
+  const state = getGameState();
+  if (!state || !state.run || !state.run.nhanVat) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
   const itemsToAdd = [
     { id: 'item.yeu_dan_5', count: 99 },
     { id: 'item.yeu_dan_4', count: 99 },
     { id: 'item.co_khoi_hach', count: 99 },
     { id: 'item.thi_khoi_hach', count: 99 },
     { id: 'item.hu_linh_phach', count: 99 },
-    { id: 'item.linh_thach', count: 99999 }
+    { id: 'item.linh_ngu', count: 99 }
   ];
 
   for (const it of itemsToAdd) {
     addItem(it.id, it.count);
   }
+  const nv = copyObj(getGameState().run.nhanVat);
+  updateNhanVat({ linhThach: (nv.linhThach || 0) + 99999 });
 
-  notify('🍱 Đã nhận Túi Dưỡng Linh Thú (x99 Yêu Đan 5, Khôi Hạch, Hồn Phách, 99,999 Linh Thạch)!');
+  notify('🍱 Đã nhận Túi Dưỡng Linh Thú (x99 Yêu Đan 5, Khôi Hạch, Hồn Phách, Linh Ngư + 99,999 Linh Thạch)!');
+}
+
+/* ================= V4.0: Ý CẢNH, ĐẠO CHƯỚNG, BẢN MỆNH, DANH HIỆU & NGỰ LINH ================= */
+
+export function clearBottleneckAndWounds(): void {
+  const state = getGameState();
+  if (!state || !state.run || !state.run.nhanVat) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
+  const nextRun = copyObj(state.run);
+  const nv = nextRun.nhanVat;
+  nv.thuongThe = 0;
+  nv.binhCanh = 9999999;
+  delete nv.obstacle;
+  delete nv.pendingEnlightenment;
+
+  const flags = copyObj(nextRun.flags || {});
+  delete flags.can_co_ton;
+  for (let r = 2; r <= 6; r++) {
+    delete flags[`dot_pha_that_bai.${r}`];
+  }
+  nextRun.flags = flags;
+
+  setGameState({ run: nextRun });
+  persistGameSave(nextRun);
+  notify('🩺 Đã chữa khỏi Toàn Bộ Thương Thế, Phá Giải Đạo Chướng & Lấp Đầy Bình Cảnh!');
+}
+
+export function maxAllIntents(preferredMain?: string): void {
+  const state = getGameState();
+  if (!state || !state.run || !state.run.nhanVat) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
+  const nv = copyObj(state.run.nhanVat);
+  const intentPoints = copyObj(nv.intentPoints || {});
+  for (const k of INTENT_KEYS) {
+    intentPoints[k] = 2000;
+  }
+  const mainKey = preferredMain || nv.mainIntent || 'ngu_hanh';
+  updateNhanVat({
+    mainIntent: mainKey,
+    yCanh: mainKey,
+    intentPoints
+  });
+  notify(`🌠 Đã ngộ Thông Thần toàn bộ 13 Hệ Ý Cảnh (2,000 điểm mỗi hệ · Chủ hệ: ${mainKey})!`);
+}
+
+export function forgeOrUpgradeNatal(baseItemId = 'item.toai_thien_kiem'): void {
+  const state = getGameState();
+  if (!state || !state.run || !state.run.nhanVat) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
+  const nv = copyObj(state.run.nhanVat);
+  const tuiDo = copyObj(nv.tuiDo || {});
+  const chosenId = nv.natal?.item || (PRESET_ITEMS[baseItemId] ? baseItemId : 'item.toai_thien_kiem');
+  tuiDo[chosenId] = Math.max(tuiDo[chosenId] || 0, 1);
+
+  const natalRunes = copyObj(nv.natalRunes || {});
+  for (const rune of NATAL_RUNES_LIST) {
+    natalRunes[rune.id] = {
+      level: 4,
+      mutant: true,
+      paid: true,
+      points: 999
+    };
+  }
+
+  const defaultRunes = ['van.liet', 'van.phagiap', 'van.lienhoan', 'van.tuyet_hoi'];
+  const existingRunes: string[] = Array.isArray(nv.natal?.runes) && nv.natal.runes.length > 0
+    ? nv.natal.runes
+    : defaultRunes;
+
+  const currentBase = nv.natal?.base || (PRESET_ITEMS[chosenId]?.quality || 7);
+  const upgradedNatal = {
+    item: chosenId,
+    base: currentBase,
+    grade: Math.max(nv.natal?.grade || 0, Math.min(8, currentBase + 1), 7),
+    exp: Math.max(nv.natal?.exp || 0, 250),
+    innate: {
+      id: nv.natal?.innate?.id || 'van.liet',
+      level: 4,
+      points: 999,
+      mutant: true
+    },
+    runes: existingRunes.slice(0, 4)
+  };
+
+  nv.tuiDo = tuiDo;
+  nv.xepTui = buildSyncedXepTui(nv.xepTui, tuiDo);
+  nv.natal = upgradedNatal;
+  nv.natalRunes = natalRunes;
+
+  updateNhanVat(nv);
+  const itemName = PRESET_ITEMS[chosenId]?.name || chosenId;
+  notify(`⚔️ Đã Rèn/Thăng Hoa Bản Mệnh [${itemName}] Phẩm ${upgradedNatal.grade} + Mở Khóa Tối Đa ${NATAL_RUNES_LIST.length} Đạo Văn (Bậc 5 Biến Dị)!`);
+}
+
+export function unlockAllPersonalTitles(): void {
+  const state = getGameState();
+  if (!state || !state.run) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
+  const nextRun = copyObj(state.run);
+  const existing = Array.isArray(nextRun.playerTitles) ? [...nextRun.playerTitles] : [];
+  const haveIds = new Set(existing.map((t: any) => t.id));
+  const year = Math.floor(nextRun.nam || 1);
+
+  for (const title of PERSONAL_TITLES_LIST) {
+    if (!haveIds.has(title.id)) {
+      existing.push({ id: title.id, year });
+    }
+  }
+  nextRun.playerTitles = existing;
+  setGameState({ run: nextRun });
+  persistGameSave(nextRun);
+  notify(`🏅 Đã mở khóa toàn bộ ${PERSONAL_TITLES_LIST.length} Danh Hiệu Cá Nhân!`);
+}
+
+export function expandFamiliarBagAndRituals(): void {
+  const state = getGameState();
+  if (!state || !state.run || !state.run.nhanVat) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
+  updateNhanVat({
+    familiarBagLevel: 3, // 25 + 15 = 40 ô
+    ritualLevel: 2       // 3 + 2 = 5 ô ấp
+  });
+  notify('🎒 Đã mở rộng Túi Ngự Thú (40 ô) & Đàn Ấp Trứng (5 ô) lên Tối Đa!');
+}
+
+export function completeAllEggRituals(): void {
+  const state = getGameState();
+  if (!state || !state.run || !state.run.nhanVat) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
+  const nv = copyObj(state.run.nhanVat);
+  const rituals = Array.isArray(nv.rituals) ? [...nv.rituals] : [];
+  if (!rituals.length) {
+    notify('ℹ️ Hiện chưa có trứng nào đang ấp trên đàn nghi thức!');
+    return;
+  }
+  const nowYear = Math.floor(state.run.nam || 1);
+  rituals.forEach((r: any) => {
+    r.doneAt = Math.min(r.doneAt ?? nowYear, 0);
+  });
+  updateNhanVat({ rituals });
+  notify(`🥚 Đã hoàn tất thời gian ấp cho ${rituals.length} trứng/kén linh thú — vào game bấm thu nhận!`);
+}
+
+export function addTranVanAndEggsPack(): void {
+  const state = getGameState();
+  if (!state || !state.run || !state.run.nhanVat) {
+    notify('⚠️ Hãy bước vào trong kiếp tu tiên trước!');
+    return;
+  }
+  const nv = copyObj(state.run.nhanVat);
+  const tuiDo = copyObj(nv.tuiDo || {});
+  let addedTranVan = 0;
+  let addedEggs = 0;
+
+  for (const [id, info] of Object.entries(PRESET_ITEMS)) {
+    if (info.cat === 'tran_van') {
+      tuiDo[id] = Math.max(tuiDo[id] || 0, 5);
+      addedTranVan++;
+    } else if (info.cat === 'trung_thu') {
+      tuiDo[id] = Math.max(tuiDo[id] || 0, 3);
+      addedEggs++;
+    }
+  }
+  tuiDo['item.linh_ngu'] = Math.max(tuiDo['item.linh_ngu'] || 0, 99);
+
+  nv.tuiDo = tuiDo;
+  nv.oTuiThem = Math.max(nv.oTuiThem || 0, Object.keys(tuiDo).length + 80);
+  nv.xepTui = buildSyncedXepTui(nv.xepTui, tuiDo);
+
+  updateNhanVat(nv);
+  notify(`🔮 Đã thêm ${addedTranVan} loại Trận Văn Khôi Lỗi (x5) + ${addedEggs} loại Trứng Thú (x3) + x99 Linh Ngư!`);
 }
